@@ -151,46 +151,45 @@ html[data-theme="light"] .page-ambient-layer {
 
 .solar-corona {
   position: absolute;
-  top: -200px;
+  top: -180px;
   left: 50%;
   transform: translateX(-50%);
-  width: 640px;
-  height: 340px;
+  width: 720px;
+  height: 360px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(253, 224, 71, 0.2) 0%, rgba(249, 115, 22, 0.1) 38%, transparent 70%);
-  filter: blur(44px);
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.16) 0%, rgba(249, 115, 22, 0.08) 38%, transparent 70%);
+  pointer-events: none;
 }
 
 .ambient-glow {
   position: absolute;
   border-radius: 50%;
-  filter: blur(130px);
-  opacity: 0.11;
-  will-change: transform;
+  opacity: 0.14;
+  pointer-events: none;
 }
 
 .glow-a {
-  width: 560px;
-  height: 560px;
-  top: -80px;
-  left: -140px;
-  background: radial-gradient(circle, #f59e0b, transparent 70%);
+  width: 640px;
+  height: 640px;
+  top: -120px;
+  left: -160px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.75) 0%, transparent 68%);
 }
 
 .glow-b {
-  width: 520px;
-  height: 520px;
-  top: 40%;
-  right: -180px;
-  background: radial-gradient(circle, #38bdf8, transparent 70%);
+  width: 600px;
+  height: 600px;
+  top: 38%;
+  right: -200px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.75) 0%, transparent 68%);
 }
 
 .glow-c {
-  width: 480px;
-  height: 480px;
-  bottom: -140px;
-  left: 24%;
-  background: radial-gradient(circle, #8b5cf6, transparent 70%);
+  width: 560px;
+  height: 560px;
+  bottom: -160px;
+  left: 22%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.75) 0%, transparent 68%);
 }
 
 #ambientFieldCanvas {
@@ -736,9 +735,7 @@ html.hero-text-pending .hero-scroll-cue.hero-seq {
 
 .dark-showcase-frame {
   position: relative;
-  background: var(--inverse-surface);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(6, 8, 15, 0.92);
   color: #ffffff;
   border-radius: var(--radius-xl);
   padding: 44px 48px;
@@ -2183,10 +2180,9 @@ html[data-theme="dark"] .filter-btn.active {
 }
 
 .zoom-scene-target {
-  transform-origin: center center;
-  will-change: transform, opacity;
-  transition: transform 0.78s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.68s ease;
-  transform: translate3d(0, 32px, 0) scale(0.91);
+  transform-origin: center top;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+  transform: translate3d(0, 24px, 0) scale(0.94);
   opacity: 0.55;
 }
 
@@ -2196,8 +2192,8 @@ html[data-theme="dark"] .filter-btn.active {
 }
 
 .zoom-scene-target.scene-past {
-  transform: translate3d(0, -22px, 0) scale(0.92);
-  opacity: 0.55;
+  transform: translate3d(0, -16px, 0) scale(0.95);
+  opacity: 0.65;
 }
 
 .section-heading[data-type-on-scroll],

@@ -138,7 +138,7 @@
     let warpSpeed = 0;
 
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = Math.floor(w * dpr);
@@ -158,12 +158,12 @@
     );
 
     const starPalette = ['#ffffff', '#dbeafe', '#fef3c7', '#bfdbfe', '#fde68a'];
-    const stars = Array.from({ length: 155 }, (_, i) => ({
+    const stars = Array.from({ length: 110 }, (_, i) => ({
       x: Math.random(),
       y: Math.random(),
-      depth: 0.2 + Math.random() * 0.9,
-      size: 0.55 + (i % 4) * 0.42,
-      twinkleSpeed: 0.005 + Math.random() * 0.008,
+      depth: 0.2 + Math.random() * 0.85,
+      size: 0.6 + (i % 4) * 0.4,
+      twinkleSpeed: 0.005 + Math.random() * 0.007,
       phase: Math.random() * Math.PI * 2,
       color: starPalette[i % starPalette.length]
     }));
@@ -187,14 +187,11 @@
       ctx.translate(px, py);
       ctx.rotate(sat.angle);
 
-      const trailGrad = ctx.createLinearGradient(0, 0, -54 * s, 0);
-      trailGrad.addColorStop(0, isLight ? 'rgba(37, 99, 235, 0.28)' : 'rgba(96, 165, 250, 0.34)');
-      trailGrad.addColorStop(1, 'rgba(96, 165, 250, 0)');
-      ctx.strokeStyle = trailGrad;
+      ctx.strokeStyle = isLight ? 'rgba(37, 99, 235, 0.25)' : 'rgba(96, 165, 250, 0.28)';
       ctx.lineWidth = 1.2 * s;
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(-54 * s, 0);
+      ctx.lineTo(-48 * s, 0);
       ctx.stroke();
 
       ctx.fillStyle = isLight ? '#1d4ed8' : '#38bdf8';
@@ -219,16 +216,21 @@
       ctx.beginPath();
       ctx.arc(0, 0, 2.2 * s, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(251, 191, 36, ${blink.toFixed(2)})`;
-      ctx.shadowColor = '#fbbf24';
-      ctx.shadowBlur = 7 * blink;
       ctx.fill();
 
       ctx.restore();
     }
 
     function drawPlanet(x, y, radius, litColor, shadowColor, hasRing, moonAngle) {
-      ctx.save();
-      // Sun-lit directional gradient (bright towards top-center solar corona, shadowed below)
+      // Soft outer halo without slow shadowBlur
+      const halo = ctx.createRadialGradient(x, y, radius * 0.6, x, y, radius * 2.1);
+      halo.addColorStop(0, litColor + '33');
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 2.1, 0, Math.PI * 2);
+      ctx.fillStyle = halo;
+      ctx.fill();
+
       const grad = ctx.createRadialGradient(
         x - radius * 0.35,
         y - radius * 0.42,
@@ -239,22 +241,12 @@
       );
       grad.addColorStop(0, litColor);
       grad.addColorStop(0.65, shadowColor);
-      grad.addColorStop(1, '#04060f');
+      grad.addColorStop(1, '#020308');
 
-      ctx.shadowColor = litColor;
-      ctx.shadowBlur = radius * 0.75;
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, Math.PI * 2);
       ctx.fillStyle = grad;
       ctx.fill();
-      ctx.shadowBlur = 0;
-
-      // Subtle atmospheric rim
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
 
       if (hasRing) {
         ctx.save();
@@ -263,7 +255,7 @@
         ctx.beginPath();
         ctx.ellipse(0, 0, radius * 2.2, radius * 0.58, 0, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(253, 230, 138, 0.34)';
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 2.2;
         ctx.stroke();
 
         ctx.beginPath();
@@ -282,7 +274,6 @@
         ctx.fillStyle = '#e2e8f0';
         ctx.fill();
       }
-      ctx.restore();
     }
 
     let bgMoonAngle = 0.7;
@@ -418,10 +409,12 @@
     let height = 0;
     let pointerX = 0.5;
     let pointerY = 0.5;
+    let isHeroVisible = true;
+    let heroRaf = null;
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = rect.width || window.innerWidth;
       height = rect.height || 560;
       canvas.width = Math.floor(width * dpr);
@@ -456,8 +449,8 @@
       size: 0.8 + Math.random() * 1.1
     }));
 
-    const dust = Array.from({ length: 85 }, (_, i) => ({
-      angle: (i / 85) * Math.PI * 2 + Math.random() * 0.4,
+    const dust = Array.from({ length: 65 }, (_, i) => ({
+      angle: (i / 65) * Math.PI * 2 + Math.random() * 0.4,
       radiusFactor: 0.16 + Math.random() * 0.52,
       speed: (0.00009 + Math.random() * 0.00018) * (i % 2 === 0 ? 1 : -0.5),
       length: 3 + Math.random() * 5,
@@ -468,6 +461,11 @@
     let heroMoonAngle = 0;
 
     function drawFrame() {
+      if (!isHeroVisible && !prefersReducedMotion) {
+        heroRaf = null;
+        return;
+      }
+
       ctx.clearRect(0, 0, width, height);
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
       const cx = width * (0.5 + (pointerX - 0.5) * 0.03);
@@ -480,6 +478,7 @@
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(0.03);
+      ctx.fillStyle = isLight ? 'rgba(30, 41, 59, 0.24)' : 'rgba(203, 213, 225, 0.38)';
       for (let i = 0; i < asteroids.length; i++) {
         const a = asteroids[i];
         if (!prefersReducedMotion) a.angle += a.speed;
@@ -489,12 +488,11 @@
         const ay = Math.sin(a.angle) * ry;
         ctx.beginPath();
         ctx.arc(ax, ay, a.size, 0, Math.PI * 2);
-        ctx.fillStyle = isLight ? 'rgba(30, 41, 59, 0.24)' : 'rgba(203, 213, 225, 0.38)';
         ctx.fill();
       }
       ctx.restore();
 
-      // Slow planetary orbit rings & planets
+      // Slow planetary orbit rings & planets (fast gradient glow instead of shadowBlur)
       orbits.forEach((o) => {
         if (!prefersReducedMotion) o.angle += o.speed * 16;
         const rx = o.rx * scale;
@@ -512,13 +510,16 @@
 
         const px = Math.cos(o.angle) * rx;
         const py = Math.sin(o.angle) * ry;
-        ctx.shadowColor = o.color;
-        ctx.shadowBlur = 14;
+
+        ctx.beginPath();
+        ctx.arc(px, py, o.planetR * 2.1, 0, Math.PI * 2);
+        ctx.fillStyle = o.color + '28';
+        ctx.fill();
+
         ctx.beginPath();
         ctx.arc(px, py, o.planetR, 0, Math.PI * 2);
         ctx.fillStyle = o.color;
         ctx.fill();
-        ctx.shadowBlur = 0;
 
         if (o.hasRing) {
           ctx.save();
@@ -544,36 +545,50 @@
         ctx.restore();
       });
 
-      // Slow solar stardust dashes
+      // Slow solar stardust dashes without per-particle save/restore
       const baseR = scale * 0.52;
+      ctx.lineWidth = 1.4;
+      ctx.lineCap = 'round';
       for (let i = 0; i < dust.length; i++) {
         const d = dust[i];
         if (!prefersReducedMotion) d.angle += d.speed;
         const r = d.radiusFactor * baseR;
         const x = cx + Math.cos(d.angle) * r;
         const y = cy + Math.sin(d.angle) * r * 0.65;
+        const dx = Math.cos(d.angle + Math.PI / 2) * (d.length * 0.5);
+        const dy = Math.sin(d.angle + Math.PI / 2) * (d.length * 0.5);
 
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(d.angle + Math.PI / 2);
         ctx.globalAlpha = isLight ? d.alpha * 0.5 : d.alpha;
         ctx.strokeStyle = d.color;
-        ctx.lineWidth = 1.4;
-        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(-d.length / 2, 0);
-        ctx.lineTo(d.length / 2, 0);
+        ctx.moveTo(x - dx, y - dy);
+        ctx.lineTo(x + dx, y + dy);
         ctx.stroke();
-        ctx.restore();
       }
+      ctx.globalAlpha = 1;
 
-      if (!prefersReducedMotion) requestAnimationFrame(drawFrame);
+      if (!prefersReducedMotion && isHeroVisible) {
+        heroRaf = requestAnimationFrame(drawFrame);
+      }
     }
+
+    const heroVisObs = new IntersectionObserver(
+      (entries) => {
+        isHeroVisible = Boolean(entries[0]?.isIntersecting);
+        if (isHeroVisible && spaceStarted && !heroRaf && !prefersReducedMotion) {
+          heroRaf = requestAnimationFrame(drawFrame);
+        }
+      },
+      { threshold: 0 }
+    );
+    heroVisObs.observe(canvas);
 
     if (prefersReducedMotion) {
       requestAnimationFrame(drawFrame);
     } else {
-      spaceStartCallbacks.push(() => requestAnimationFrame(drawFrame));
+      spaceStartCallbacks.push(() => {
+        if (isHeroVisible && !heroRaf) heroRaf = requestAnimationFrame(drawFrame);
+      });
     }
   })();
 
@@ -587,10 +602,12 @@
     let height = 0;
     let pointerX = 0.5;
     let pointerY = 0.5;
+    let isVisible = false;
+    let rafId = null;
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = rect.width || window.innerWidth;
       height = rect.height || 500;
       canvas.width = Math.floor(width * dpr);
@@ -623,36 +640,55 @@
     }
 
     function drawFrame() {
+      if (!isVisible && !prefersReducedMotion) {
+        rafId = null;
+        return;
+      }
+
       ctx.clearRect(0, 0, width, height);
       const cx = width * (0.5 + (pointerX - 0.5) * 0.05);
       const cy = height * (0.5 + (pointerY - 0.5) * 0.05);
       const baseRadius = Math.max(width, height) * 0.55;
 
+      ctx.lineCap = 'round';
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         if (!prefersReducedMotion) p.angle += p.speed;
         const r = p.radiusFactor * baseRadius;
         const x = cx + Math.cos(p.angle) * r;
         const y = cy + Math.sin(p.angle) * r * 0.68;
+        const dx = Math.cos(p.angle + Math.PI / 2) * (p.length * 0.5);
+        const dy = Math.sin(p.angle + Math.PI / 2) * (p.length * 0.5);
 
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(p.angle + Math.PI / 2);
         ctx.globalAlpha = p.alpha;
         ctx.strokeStyle = p.color;
         ctx.lineWidth = p.thickness;
-        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(-p.length / 2, 0);
-        ctx.lineTo(p.length / 2, 0);
+        ctx.moveTo(x - dx, y - dy);
+        ctx.lineTo(x + dx, y + dy);
         ctx.stroke();
-        ctx.restore();
       }
+      ctx.globalAlpha = 1;
 
-      if (!prefersReducedMotion) requestAnimationFrame(drawFrame);
+      if (!prefersReducedMotion && isVisible) {
+        rafId = requestAnimationFrame(drawFrame);
+      }
     }
 
-    drawFrame();
+    const visObs = new IntersectionObserver(
+      (entries) => {
+        isVisible = Boolean(entries[0]?.isIntersecting);
+        if (isVisible && !rafId && !prefersReducedMotion) {
+          rafId = requestAnimationFrame(drawFrame);
+        }
+      },
+      { threshold: 0 }
+    );
+    visObs.observe(canvas);
+
+    if (prefersReducedMotion) {
+      drawFrame();
+    }
   }
 
   initParticleCanvas('showcaseCanvas', {
@@ -693,46 +729,59 @@
     });
   }
 
-  // ─── 7. SCROLL PROGRESS, PARALLAX GLOWS, ACTIVE NAV & BACK TO TOP ──────────
+  // ─── 7. SCROLL PROGRESS, CACHED NAV ACTIVE & BACK TO TOP (RAF-THROTTLED) ───
   const scrollProgress = document.getElementById('scrollProgress');
-  const sections = document.querySelectorAll('section[id]');
+  const sections = Array.from(document.querySelectorAll('section[id]'));
   const navLinks = document.querySelectorAll('.nav-links a');
   const backToTop = document.getElementById('backToTop');
-  const glowA = document.querySelector('.glow-a');
-  const glowB = document.querySelector('.glow-b');
-  const glowC = document.querySelector('.glow-c');
 
-  function handleScroll() {
+  let cachedDocHeight = 1;
+  let cachedOffsets = [];
+
+  function cacheScrollMetrics() {
+    cachedDocHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    cachedOffsets = sections.map((sec) => ({
+      id: sec.getAttribute('id') || '',
+      top: sec.offsetTop - 160
+    }));
+  }
+
+  cacheScrollMetrics();
+  window.addEventListener('resize', cacheScrollMetrics, { passive: true });
+  window.addEventListener('load', cacheScrollMetrics, { passive: true });
+
+  let scrollRafPending = false;
+  function applyScrollUpdates() {
+    scrollRafPending = false;
     const scrollTop = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    if (scrollProgress && docHeight > 0) {
-      scrollProgress.style.width = `${Math.min(100, (scrollTop / docHeight) * 100)}%`;
+    if (scrollProgress) {
+      scrollProgress.style.width = `${Math.min(100, (scrollTop / cachedDocHeight) * 100)}%`;
     }
 
     backToTop?.classList.toggle('visible', scrollTop > 480);
 
-    if (!prefersReducedMotion) {
-      const ratio = docHeight > 0 ? scrollTop / docHeight : 0;
-      if (glowA) glowA.style.transform = `translate3d(${(ratio * 120).toFixed(1)}px, ${(ratio * 180).toFixed(1)}px, 0)`;
-      if (glowB) glowB.style.transform = `translate3d(${(-ratio * 140).toFixed(1)}px, ${(-ratio * 120).toFixed(1)}px, 0)`;
-      if (glowC) glowC.style.transform = `translate3d(${(ratio * 90).toFixed(1)}px, ${(-ratio * 150).toFixed(1)}px, 0)`;
-    }
-
     let current = 'home';
-    sections.forEach((sec) => {
-      if (scrollTop >= sec.offsetTop - 160) {
-        current = sec.getAttribute('id') || current;
+    for (let i = 0; i < cachedOffsets.length; i++) {
+      if (scrollTop >= cachedOffsets[i].top) {
+        current = cachedOffsets[i].id || current;
       }
-    });
+    }
     navLinks.forEach((link) => {
       link.classList.toggle('active', link.getAttribute('href') === `#${current}`);
     });
-
-    updateRibbonWave();
   }
 
-  window.addEventListener('scroll', handleScroll, { passive: true });
-  handleScroll();
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!scrollRafPending) {
+        scrollRafPending = true;
+        requestAnimationFrame(applyScrollUpdates);
+      }
+    },
+    { passive: true }
+  );
+  applyScrollUpdates();
 
   backToTop?.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -937,7 +986,6 @@
 
     sceneTargets.forEach((el) => sceneObserver.observe(el));
     window.addEventListener('resize', syncVisibleScenes, { passive: true });
-    window.addEventListener('scroll', syncVisibleScenes, { passive: true });
     syncVisibleScenes();
   })();
 
@@ -1380,7 +1428,6 @@
     });
   }
   window.addEventListener('resize', checkVisibleReveals, { passive: true });
-  window.addEventListener('scroll', checkVisibleReveals, { passive: true });
   checkVisibleReveals();
 
   // ─── 18. COPY EMAIL & FORMSPREE CONTACT FORM ───────────────────────────────
