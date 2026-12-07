@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" class="hero-text-pending hero-bg-pending">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -83,19 +83,22 @@
       <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
 
       <div class="page-container hero-inner">
-        <p class="hero-eyebrow reveal">Data Analyst · Designer · Developer</p>
-        <h1 class="hero-title reveal">Where data meets design and software.</h1>
-        <p class="hero-subtitle reveal">
+        <p class="hero-eyebrow hero-seq hero-seq-1">Data Analyst · Designer · Developer</p>
+        <h1 class="hero-title" id="heroTitle" aria-label="Where data meets design and software.">
+          <span class="hero-title-ghost" aria-hidden="true">Where data meets design and software.</span>
+          <span class="hero-title-live"><span id="heroTitleText"></span><span id="heroTitleCursor" class="type-cursor" aria-hidden="true"></span></span>
+        </h1>
+        <p class="hero-subtitle hero-seq hero-seq-2">
           I turn complex datasets into clear decisions, pixels into memorable experiences, and bold ideas into working software.
         </p>
 
-        <div class="hero-actions reveal">
+        <div class="hero-actions hero-seq hero-seq-3">
           <a href="#contact" class="btn-secondary-glass">Get in touch</a>
           <a href="#projects" class="btn-primary-pill">View my work</a>
         </div>
       </div>
 
-      <a href="#about" class="hero-scroll-cue" aria-label="Scroll to About">
+      <a href="#about" class="hero-scroll-cue hero-seq hero-seq-4" aria-label="Scroll to About">
         <span>Scroll</span>
         <div class="scroll-line" aria-hidden="true"></div>
       </a>

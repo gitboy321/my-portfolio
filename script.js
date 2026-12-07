@@ -5,6 +5,75 @@
   const prefersReducedMotion =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Always start from scratch at top (#home) on every load / refresh
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+  }
+  window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  window.addEventListener('load', () => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      window.location.reload();
+    }
+  });
+
+  const spaceStartCallbacks = [];
+  let spaceStarted = false;
+
+  function revealHeroTexts() {
+    document.documentElement.classList.remove('hero-text-pending');
+  }
+
+  function startAllSpaceEffects() {
+    if (spaceStarted) return;
+    spaceStarted = true;
+    document.documentElement.classList.remove('hero-bg-pending');
+    spaceStartCallbacks.forEach((fn) => fn());
+  }
+
+  // ─── 0. HERO INTRO SEQUENCE (1.5s LAG -> SLOW TYPE -> +0.5s TEXTS -> +0.5s BG)
+  (function initHeroIntroSequence() {
+    const titleEl = document.getElementById('heroTitle');
+    const textEl = document.getElementById('heroTitleText');
+    const cursorEl = document.getElementById('heroTitleCursor');
+    const fullSentence = 'Where data meets design and software.';
+
+    if (!titleEl || !textEl || prefersReducedMotion) {
+      if (textEl) textEl.textContent = fullSentence;
+      cursorEl?.classList.add('is-vanished');
+      revealHeroTexts();
+      startAllSpaceEffects();
+      return;
+    }
+
+    textEl.textContent = '';
+
+    // 0.5-second start lag before typing begins
+    setTimeout(() => {
+      let idx = 0;
+      const typeTimer = setInterval(() => {
+        idx++;
+        textEl.textContent = fullSentence.slice(0, idx);
+        if (idx >= fullSentence.length) {
+          clearInterval(typeTimer);
+          cursorEl?.classList.add('is-vanished');
+
+          // 0.5-second lag for other texts fade arrival
+          setTimeout(() => {
+            revealHeroTexts();
+
+            // 0.5-second lag after texts for Solar Space background fade arrival
+            setTimeout(() => {
+              startAllSpaceEffects();
+            }, 500);
+          }, 500);
+        }
+      }, 85);
+    }, 500);
+  })();
+
   // ─── 1. SVG GRADIENT FOR SKILL RINGS ───────────────────────────────────────
   (function injectRingGradient() {
     const svgNS = 'http://www.w3.org/2000/svg';
@@ -331,7 +400,11 @@
       if (!prefersReducedMotion) requestAnimationFrame(tick);
     }
 
-    requestAnimationFrame(tick);
+    if (prefersReducedMotion) {
+      requestAnimationFrame(tick);
+    } else {
+      spaceStartCallbacks.push(() => requestAnimationFrame(tick));
+    }
   })();
 
   // ─── 5. SLOW SOLAR SYSTEM ORBITS, ASTEROID BELT & PARTICLE CANVASES ────────
@@ -497,7 +570,11 @@
       if (!prefersReducedMotion) requestAnimationFrame(drawFrame);
     }
 
-    requestAnimationFrame(drawFrame);
+    if (prefersReducedMotion) {
+      requestAnimationFrame(drawFrame);
+    } else {
+      spaceStartCallbacks.push(() => requestAnimationFrame(drawFrame));
+    }
   })();
 
   function initParticleCanvas(canvasId, { count, colors, maxAlpha, interactive }) {
