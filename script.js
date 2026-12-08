@@ -22,6 +22,10 @@
   const spaceStartCallbacks = [];
   let spaceStarted = false;
 
+  function isLightTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'light';
+  }
+
   function revealHeroTexts() {
     document.documentElement.classList.remove('hero-text-pending');
   }
@@ -40,7 +44,7 @@
     const cursorEl = document.getElementById('heroTitleCursor');
     const fullSentence = 'Where data meets design and software.';
 
-    if (!titleEl || !textEl || prefersReducedMotion) {
+    if (!titleEl || !textEl || prefersReducedMotion || isLightTheme()) {
       if (textEl) textEl.textContent = fullSentence;
       cursorEl?.classList.add('is-vanished');
       revealHeroTexts();
@@ -112,6 +116,7 @@
     } catch {
       // Ignore storage failures
     }
+    window.dispatchEvent(new CustomEvent('ag-theme-change', { detail: { theme: next } }));
   });
 
   // ─── 3. DISMISSIBLE ANNOUNCEMENT BAR ───────────────────────────────────────
@@ -121,8 +126,8 @@
     announcementBar?.classList.add('hidden');
   });
 
-  // ─── 4. PERSISTENT FULL-PAGE SOLAR SPACE STARFIELD, PLANETS & SHOOTING STARS
-  (function initSolarSpaceField() {
+  // ─── 4. PERSISTENT FULL-PAGE DYNAMIC SPACE MOTION & COSMIC ANOMALIES ────────
+  (function initSpaceField() {
     const canvas = document.getElementById('ambientFieldCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -134,8 +139,10 @@
     let camY = 0;
     let targetCamX = 0;
     let targetCamY = 0;
+    let pointerX = -9999;
+    let pointerY = -9999;
     let lastScrollY = window.scrollY;
-    let warpSpeed = 0;
+    let scrollWarp = 0;
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -151,446 +158,364 @@
     window.addEventListener(
       'mousemove',
       (e) => {
-        targetCamX = (e.clientX / window.innerWidth - 0.5) * 18;
+        pointerX = e.clientX;
+        pointerY = e.clientY;
+        targetCamX = (e.clientX / window.innerWidth - 0.5) * 20;
         targetCamY = (e.clientY / window.innerHeight - 0.5) * 14;
       },
       { passive: true }
     );
 
-    const starPalette = ['#ffffff', '#dbeafe', '#fef3c7', '#bfdbfe', '#fde68a'];
-    const stars = Array.from({ length: 110 }, (_, i) => ({
-      x: Math.random(),
-      y: Math.random(),
-      depth: 0.2 + Math.random() * 0.85,
-      size: 0.6 + (i % 4) * 0.4,
-      twinkleSpeed: 0.005 + Math.random() * 0.007,
-      phase: Math.random() * Math.PI * 2,
-      color: starPalette[i % starPalette.length]
+    // 3D depth stars drifting slowly through deep space (Dark mode only)
+    const starPalette = ['#ffffff', '#dbeafe', '#a5f3fc', '#c7d2fe', '#e9d5ff'];
+    function makeDeepStar(randomZ) {
+      const angle = Math.random() * Math.PI * 2;
+      const spread = 0.08 + Math.random() * 0.92;
+      return {
+        nx: Math.cos(angle) * spread,
+        ny: Math.sin(angle) * spread,
+        z: randomZ ? 0.15 + Math.random() * 0.85 : 0.92 + Math.random() * 0.08,
+        speed: 0.00014 + Math.random() * 0.00024,
+        size: 0.55 + Math.random() * 1.15,
+        phase: Math.random() * Math.PI * 2,
+        twinkle: 0.005 + Math.random() * 0.008,
+        color: starPalette[Math.floor(Math.random() * starPalette.length)],
+        sx: 0,
+        sy: 0,
+        alpha: 0
+      };
+    }
+    const stars = Array.from({ length: 112 }, () => makeDeepStar(true));
+
+    // Tiny motes spiraling very slowly into the gravitational singularity (upper-right outer margin)
+    const vortexMotes = Array.from({ length: 24 }, (_, i) => ({
+      angle: (i / 24) * Math.PI * 2 + Math.random() * 0.3,
+      dist: 18 + Math.random() * 44,
+      speed: 0.004 + Math.random() * 0.005,
+      size: 0.8 + Math.random() * 1.1,
+      color: i % 2 === 0 ? '#38bdf8' : '#a78bfa'
     }));
 
+    // Expanding spacetime gravitational waves / pulsar signals
+    const pulses = [];
+    let lastPulse = 0;
+
+    // Interactive pulse when user clicks open space background (Dark mode only)
+    document.addEventListener('click', (e) => {
+      if (prefersReducedMotion || isLightTheme()) return;
+      if (e.target.closest('a, button, input, textarea, select, .project-card, .lightbox-dialog')) return;
+      pulses.push({
+        x: e.clientX,
+        y: e.clientY,
+        r: 6,
+        maxR: 190,
+        alpha: 0.28,
+        color: '56, 189, 248'
+      });
+    });
+
+    // Rare slow space comets
     const meteors = [];
     let lastMeteor = 0;
 
-    // Very slow, serene roaming orbital satellites
-    const satellites = [
-      { x: 0.14, y: 0.24, vx: 0.11, vy: 0.032, angle: 0.28, scale: 0.95, phase: 0.2 },
-      { x: 0.78, y: 0.52, vx: -0.09, vy: 0.036, angle: -0.22, scale: 0.82, phase: 1.8 },
-      { x: 0.44, y: 0.8, vx: 0.08, vy: -0.028, angle: -0.3, scale: 0.72, phase: 3.4 }
-    ];
+    function drawCosmicAuroras(t) {
+      // Soft slowly drifting radial nebula clouds (zero polygon edges on pure black)
+      const clouds = [
+        { x: 0.24, y: 0.2, dx: 0.05, dy: 0.025, s: 0.1, rgb: '56, 189, 248', alpha: 0.06 },
+        { x: 0.56, y: 0.14, dx: 0.04, dy: 0.02, s: -0.08, rgb: '99, 102, 241', alpha: 0.045 },
+        { x: 0.84, y: 0.24, dx: 0.035, dy: 0.025, s: 0.08, rgb: '56, 189, 248', alpha: 0.05 },
+        { x: 0.16, y: 0.78, dx: 0.04, dy: 0.025, s: -0.09, rgb: '139, 92, 246', alpha: 0.055 },
+        { x: 0.76, y: 0.82, dx: 0.05, dy: 0.02, s: 0.09, rgb: '59, 130, 246', alpha: 0.045 }
+      ];
+      const baseSpan = Math.max(w, h) * 0.28;
+      for (let i = 0; i < clouds.length; i++) {
+        const c = clouds[i];
+        const cx = (c.x + Math.sin(t * c.s + i) * c.dx) * w;
+        const cy = (c.y + Math.cos(t * c.s * 0.8 + i) * c.dy) * h;
+        const r = baseSpan * (0.85 + 0.12 * Math.sin(t * 0.14 + i));
+        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        grad.addColorStop(0, `rgba(${c.rgb}, ${c.alpha})`);
+        grad.addColorStop(0.55, `rgba(${c.rgb}, ${(c.alpha * 0.35).toFixed(4)})`);
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+    }
 
-    function drawSatellite(sat, now, isLight) {
-      const px = sat.x * w;
-      const py = sat.y * h;
-      const s = sat.scale;
-
+    function drawGravitationalAnomaly(t, cx, cy, baseR) {
       ctx.save();
-      ctx.translate(px, py);
-      ctx.rotate(sat.angle);
+      ctx.translate(cx, cy);
 
-      ctx.strokeStyle = isLight ? 'rgba(37, 99, 235, 0.25)' : 'rgba(96, 165, 250, 0.28)';
-      ctx.lineWidth = 1.2 * s;
+      // Outer spacetime lensing halo
+      const halo = ctx.createRadialGradient(0, 0, baseR * 0.35, 0, 0, baseR * 2.5);
+      halo.addColorStop(0, 'rgba(56, 189, 248, 0.11)');
+      halo.addColorStop(0.45, 'rgba(139, 92, 246, 0.065)');
+      halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(-48 * s, 0);
-      ctx.stroke();
+      ctx.arc(0, 0, baseR * 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = halo;
+      ctx.fill();
 
-      ctx.fillStyle = isLight ? '#1d4ed8' : '#38bdf8';
-      ctx.strokeStyle = isLight ? '#93c5fd' : '#bae6fd';
-      ctx.lineWidth = 0.8 * s;
+      // Very slow warped counter-rotating accretion arcs
+      for (let r = 0; r < 3; r++) {
+        const tilt = r * 0.9 - 0.5 + Math.sin(t * 0.12 + r) * 0.1;
+        const rx = baseR * (1.25 + r * 0.32) + Math.sin(t * 0.25 + r) * 1.6;
+        const ry = rx * (0.42 + r * 0.08);
+        const startA = t * (0.14 - r * 0.08) + r * 2.1;
 
-      ctx.fillRect(-4 * s, -17 * s, 8 * s, 11 * s);
-      ctx.strokeRect(-4 * s, -17 * s, 8 * s, 11 * s);
-      ctx.fillRect(-4 * s, 6 * s, 8 * s, 11 * s);
-      ctx.strokeRect(-4 * s, 6 * s, 8 * s, 11 * s);
+        ctx.save();
+        ctx.rotate(tilt);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, startA, startA + Math.PI * 1.35);
+        ctx.strokeStyle = r % 2 === 0 ? 'rgba(56, 189, 248, 0.26)' : 'rgba(167, 139, 250, 0.22)';
+        ctx.lineWidth = r === 0 ? 1.5 : 1;
+        ctx.stroke();
+        ctx.restore();
+      }
 
-      ctx.fillStyle = isLight ? '#475569' : '#e2e8f0';
-      ctx.fillRect(-5 * s, -5 * s, 10 * s, 10 * s);
+      // Slowly spiraling energy motes drawn inward
+      for (let i = 0; i < vortexMotes.length; i++) {
+        const m = vortexMotes[i];
+        if (!prefersReducedMotion) {
+          m.angle += m.speed * (1 + (62 - m.dist) * 0.015);
+          m.dist -= 0.04;
+          if (m.dist < 8) m.dist = 44 + Math.random() * 18;
+        }
+        const mx = Math.cos(m.angle) * m.dist;
+        const my = Math.sin(m.angle) * m.dist * 0.68;
+        const moteAlpha = Math.min(0.75, (m.dist - 8) / 30) * 0.6;
+        ctx.beginPath();
+        ctx.arc(mx, my, m.size, 0, Math.PI * 2);
+        ctx.fillStyle = m.color;
+        ctx.globalAlpha = Math.max(0, moteAlpha);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
 
+      // Event horizon void core
+      const coreGrad = ctx.createRadialGradient(0, 0, baseR * 0.1, 0, 0, baseR * 0.72);
+      coreGrad.addColorStop(0, '#000000');
+      coreGrad.addColorStop(0.78, 'rgba(2, 4, 10, 0.96)');
+      coreGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.beginPath();
-      ctx.arc(6.5 * s, 0, 3 * s, -Math.PI * 0.45, Math.PI * 0.45);
-      ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = 1.3 * s;
-      ctx.stroke();
-
-      const blink = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(now * 0.0025 + sat.phase));
-      ctx.beginPath();
-      ctx.arc(0, 0, 2.2 * s, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(251, 191, 36, ${blink.toFixed(2)})`;
+      ctx.arc(0, 0, baseR * 0.72, 0, Math.PI * 2);
+      ctx.fillStyle = coreGrad;
       ctx.fill();
 
       ctx.restore();
     }
 
-    function drawPlanet(x, y, radius, litColor, shadowColor, hasRing, moonAngle) {
-      // Soft outer halo without slow shadowBlur
-      const halo = ctx.createRadialGradient(x, y, radius * 0.6, x, y, radius * 2.1);
-      halo.addColorStop(0, litColor + '33');
-      halo.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.beginPath();
-      ctx.arc(x, y, radius * 2.1, 0, Math.PI * 2);
-      ctx.fillStyle = halo;
-      ctx.fill();
-
-      const grad = ctx.createRadialGradient(
-        x - radius * 0.35,
-        y - radius * 0.42,
-        radius * 0.1,
-        x + radius * 0.15,
-        y + radius * 0.2,
-        radius * 1.15
-      );
-      grad.addColorStop(0, litColor);
-      grad.addColorStop(0.65, shadowColor);
-      grad.addColorStop(1, '#020308');
-
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      if (hasRing) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(-0.34);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, radius * 2.2, radius * 0.58, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(253, 230, 138, 0.34)';
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.ellipse(0, 0, radius * 1.78, radius * 0.44, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(253, 230, 138, 0.2)';
-        ctx.lineWidth = 1.1;
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      if (typeof moonAngle === 'number') {
-        const mx = x + Math.cos(moonAngle) * (radius * 2.3);
-        const my = y + Math.sin(moonAngle) * (radius * 0.95);
-        ctx.beginPath();
-        ctx.arc(mx, my, Math.max(2.4, radius * 0.22), 0, Math.PI * 2);
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fill();
-      }
-    }
-
-    let bgMoonAngle = 0.7;
+    let spaceRafId = null;
 
     function tick(now) {
       ctx.clearRect(0, 0, w, h);
-      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      if (isLightTheme()) {
+        spaceRafId = null;
+        pulses.length = 0;
+        meteors.length = 0;
+        return;
+      }
+
+      const t = now * 0.001;
       const currentScrollY = window.scrollY;
       const scrollDelta = Math.abs(currentScrollY - lastScrollY);
       lastScrollY = currentScrollY;
-      warpSpeed += (Math.min(12, scrollDelta * 0.3) - warpSpeed) * 0.1;
+      scrollWarp += (Math.min(2.2, scrollDelta * 0.06) - scrollWarp) * 0.08;
 
-      const scrollRatio = currentScrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      camX += (targetCamX - camX) * 0.012;
+      camY += (targetCamY - camY) * 0.012;
 
-      camX += (targetCamX - camX) * 0.03;
-      camY += (targetCamY - camY) * 0.03;
+      // 1. Slow drifting radial nebula clouds
+      drawCosmicAuroras(t);
 
-      if (!prefersReducedMotion) {
-        bgMoonAngle += 0.0022;
+      // 2. Dimensional anomalies in outer margin (never overlaps center text)
+      const isMobile = w < 780;
+      const riftX = (isMobile ? w * 0.86 : w * 0.86) - camX * 0.35;
+      const riftY = (isMobile ? h * 0.16 : h * 0.25) - (currentScrollY * 0.02) % (h * 0.35) - camY * 0.3;
+      drawGravitationalAnomaly(t, riftX, riftY, isMobile ? 22 : 34);
+
+      if (!isMobile) {
+        const secondaryX = w * 0.11 - camX * 0.25;
+        const secondaryY = h * 0.78 - camY * 0.25;
+        drawGravitationalAnomaly(-t * 0.7, secondaryX, secondaryY, 18);
       }
 
-      // 1. Twinkling parallax starfield + gentle radial warp on scroll
-      const cx = w * 0.5;
-      const cy = h * 0.5;
+      // 3. Slow 3D Space-flight star drift + cursor lens
+      const visibleWingStars = [];
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
-        if (!prefersReducedMotion) s.phase += s.twinkleSpeed;
-        const alpha = (0.35 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase))) * (isLight ? 0.3 : 0.92);
-        const px = ((s.x * w - camX * s.depth) % w + w) % w;
-        const py = ((s.y * h - currentScrollY * 0.05 * s.depth - camY * s.depth) % h + h) % h;
+        if (!prefersReducedMotion) {
+          s.z -= s.speed * (1 + scrollWarp * 1.1);
+          s.phase += s.twinkle;
+          if (s.z <= 0.06) {
+            Object.assign(s, makeDeepStar(false));
+          }
+        }
+
+        const scale = 0.55 / Math.max(0.06, s.z);
+        let px = w * 0.5 + s.nx * w * 0.48 * scale - camX * (1 - s.z);
+        let py = h * 0.5 + s.ny * h * 0.48 * scale - camY * (1 - s.z);
+
+        if (px < -40 || px > w + 40 || py < -40 || py > h + 40) {
+          Object.assign(s, makeDeepStar(false));
+          px = w * 0.5 + s.nx * w * 0.48 * (0.55 / s.z);
+          py = h * 0.5 + s.ny * h * 0.48 * (0.55 / s.z);
+        }
+
+        const dxMouse = px - pointerX;
+        const dyMouse = py - pointerY;
+        const distMouse = Math.hypot(dxMouse, dyMouse);
+        if (distMouse > 8 && distMouse < 120) {
+          const bend = ((120 - distMouse) / 120) * 10;
+          px += (dxMouse / distMouse) * bend;
+          py += (dyMouse / distMouse) * bend;
+        }
+
+        const distCenterX = Math.abs(px - w * 0.5) / (w * 0.5);
+        const distCenterY = Math.abs(py - h * 0.5) / (h * 0.5);
+        const centerDist = Math.hypot(distCenterX * 0.9, distCenterY * 0.55);
+        const centerFade = 0.14 + 0.86 * Math.min(1, centerDist * 1.15);
+
+        const depthFade = Math.min(1, (1 - s.z) * 2.2);
+        const twinkle = 0.65 + 0.35 * Math.sin(s.phase);
+        const alpha = depthFade * twinkle * centerFade * 0.8;
+
+        s.sx = px;
+        s.sy = py;
+        s.alpha = alpha;
 
         ctx.globalAlpha = alpha;
-        if (!prefersReducedMotion && warpSpeed > 1.3) {
-          const dx = px - cx;
-          const dy = py - cy;
-          const dist = Math.max(1, Math.hypot(dx, dy));
-          const streak = warpSpeed * s.depth * 1.15;
-          ctx.beginPath();
-          ctx.moveTo(px, py);
-          ctx.lineTo(px + (dx / dist) * streak, py + (dy / dist) * streak);
-          ctx.strokeStyle = isLight ? '#3b82f6' : s.color;
-          ctx.lineWidth = s.size * 1.1;
-          ctx.lineCap = 'round';
-          ctx.stroke();
-        } else {
-          ctx.beginPath();
-          ctx.arc(px, py, s.size, 0, Math.PI * 2);
-          ctx.fillStyle = isLight ? '#3b82f6' : s.color;
-          ctx.fill();
+        ctx.beginPath();
+        ctx.arc(px, py, s.size * (1.25 - s.z * 0.65), 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.fill();
+
+        if (centerFade > 0.52 && alpha > 0.18) {
+          visibleWingStars.push(s);
         }
       }
 
-      ctx.globalAlpha = isLight ? 0.34 : 0.78;
-
-      // 2. Sun-lit floating planets (Saturn, Earth + Moon, Mars)
-      const saturnX = w * 0.86 - camX * 0.5;
-      const saturnY = h * 0.24 - scrollRatio * 65 - camY * 0.45;
-      drawPlanet(saturnX, saturnY, 20, '#fde68a', '#b45309', true);
-
-      const earthX = w * 0.12 - camX * 0.4;
-      const earthY = h * 0.66 - scrollRatio * 90 - camY * 0.35;
-      drawPlanet(earthX, earthY, 14, '#7dd3fc', '#1e40af', false, bgMoonAngle);
-
-      const marsX = w * 0.82 - camX * 0.28;
-      const marsY = h * 0.84 - scrollRatio * 50 - camY * 0.25;
-      drawPlanet(marsX, marsY, 9, '#fda4af', '#9f1239', false);
-
-      // 3. Slow roaming satellites gliding across solar space
-      satellites.forEach((sat) => {
-        if (!prefersReducedMotion) {
-          sat.x += sat.vx / Math.max(800, w);
-          sat.y += sat.vy / Math.max(600, h);
-          if (sat.x > 1.08) sat.x = -0.08;
-          if (sat.x < -0.08) sat.x = 1.08;
-          if (sat.y > 1.08) sat.y = -0.08;
-          if (sat.y < -0.08) sat.y = 1.08;
+      // 4. Subtle outer constellation filaments
+      ctx.lineWidth = 0.6;
+      for (let i = 0; i < visibleWingStars.length; i++) {
+        const a = visibleWingStars[i];
+        let links = 0;
+        for (let j = i + 1; j < visibleWingStars.length && links < 2; j++) {
+          const b = visibleWingStars[j];
+          const d = Math.hypot(a.sx - b.sx, a.sy - b.sy);
+          if (d < 92) {
+            links++;
+            const linkAlpha = (1 - d / 92) * 0.16 * Math.min(a.alpha, b.alpha);
+            ctx.globalAlpha = linkAlpha;
+            ctx.strokeStyle = '#93c5fd';
+            ctx.beginPath();
+            ctx.moveTo(a.sx, a.sy);
+            ctx.lineTo(b.sx, b.sy);
+            ctx.stroke();
+          }
         }
-        drawSatellite(sat, now, isLight);
-      });
+      }
 
-      // 4. Rare graceful shooting star
-      if (!prefersReducedMotion && !isLight) {
-        if (now - lastMeteor > 7500 && meteors.length < 1) {
+      // 5. Slow rare spacetime energy wave pulses
+      ctx.globalAlpha = 1;
+      if (!prefersReducedMotion) {
+        if (now - lastPulse > 9800 && pulses.length < 2) {
+          lastPulse = now;
+          const onRight = Math.random() > 0.45;
+          pulses.push({
+            x: onRight ? w * (0.78 + Math.random() * 0.14) : w * (0.08 + Math.random() * 0.14),
+            y: h * (0.2 + Math.random() * 0.6),
+            r: 4,
+            maxR: 150 + Math.random() * 60,
+            alpha: 0.22,
+            color: onRight ? '56, 189, 248' : '167, 139, 250'
+          });
+        }
+        for (let i = pulses.length - 1; i >= 0; i--) {
+          const p = pulses[i];
+          const progress = p.r / p.maxR;
+          const curAlpha = p.alpha * (1 - progress);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(${p.color}, ${curAlpha.toFixed(3)})`;
+          ctx.lineWidth = 1.1 * (1 - progress * 0.5);
+          ctx.stroke();
+
+          p.r += 0.45;
+          if (p.r >= p.maxR) pulses.splice(i, 1);
+        }
+      }
+
+      // 6. Slow occasional ion comets
+      if (!prefersReducedMotion) {
+        if (now - lastMeteor > 8500 && meteors.length < 1) {
           lastMeteor = now;
+          const fromLeft = Math.random() > 0.35;
           meteors.push({
-            x: Math.random() * w * 0.75,
-            y: Math.random() * h * 0.4,
-            vx: 5.2 + Math.random() * 2.5,
-            vy: 2.2 + Math.random() * 1.4,
-            life: 1
+            x: fromLeft ? Math.random() * w * 0.65 : w * (0.35 + Math.random() * 0.55),
+            y: Math.random() * h * 0.38,
+            vx: fromLeft ? 2.1 + Math.random() * 1.1 : -(2.1 + Math.random() * 1.1),
+            vy: 0.8 + Math.random() * 0.45,
+            life: 1,
+            hue: Math.random() > 0.5 ? '56, 189, 248' : '167, 139, 250'
           });
         }
         for (let i = meteors.length - 1; i >= 0; i--) {
           const m = meteors[i];
           ctx.save();
-          const grad = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 14, m.y - m.vy * 14);
-          grad.addColorStop(0, `rgba(255, 255, 255, ${m.life * 0.8})`);
-          grad.addColorStop(1, 'rgba(96, 165, 250, 0)');
+          const grad = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 18, m.y - m.vy * 18);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${m.life * 0.82})`);
+          grad.addColorStop(0.35, `rgba(${m.hue}, ${m.life * 0.45})`);
+          grad.addColorStop(1, `rgba(${m.hue}, 0)`);
           ctx.strokeStyle = grad;
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.moveTo(m.x, m.y);
-          ctx.lineTo(m.x - m.vx * 14, m.y - m.vy * 14);
+          ctx.lineTo(m.x - m.vx * 18, m.y - m.vy * 18);
           ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, 1.6 * m.life, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${m.life})`;
+          ctx.fill();
           ctx.restore();
 
           m.x += m.vx;
           m.y += m.vy;
-          m.life -= 0.02;
+          m.life -= 0.0075;
           if (m.life <= 0) meteors.splice(i, 1);
         }
       }
 
-      ctx.globalAlpha = 1;
-      if (!prefersReducedMotion) requestAnimationFrame(tick);
+      if (!prefersReducedMotion) {
+        spaceRafId = requestAnimationFrame(tick);
+      } else {
+        spaceRafId = null;
+      }
     }
 
-    if (prefersReducedMotion) {
-      requestAnimationFrame(tick);
-    } else {
-      spaceStartCallbacks.push(() => requestAnimationFrame(tick));
-    }
-  })();
-
-  // ─── 5. SLOW SOLAR SYSTEM ORBITS, ASTEROID BELT & PARTICLE CANVASES ────────
-  (function initHeroSolarOrbits() {
-    const canvas = document.getElementById('heroCanvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let width = 0;
-    let height = 0;
-    let pointerX = 0.5;
-    let pointerY = 0.5;
-    let isHeroVisible = true;
-    let heroRaf = null;
-
-    function resize() {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      width = rect.width || window.innerWidth;
-      height = rect.height || 560;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
-    window.addEventListener(
-      'mousemove',
-      (e) => {
-        pointerX = e.clientX / window.innerWidth;
-        pointerY = e.clientY / window.innerHeight;
-      },
-      { passive: true }
-    );
-
-    // Majestic slow orbital speeds
-    const orbits = [
-      { rx: 0.18, ry: 0.11, tilt: -0.18, speed: 0.00014, angle: 0.5, planetR: 4.5, color: '#fbbf24', hasRing: false, hasMoon: false },
-      { rx: 0.27, ry: 0.17, tilt: 0.1, speed: 0.000095, angle: 2.2, planetR: 6.5, color: '#38bdf8', hasRing: false, hasMoon: true },
-      { rx: 0.37, ry: 0.23, tilt: -0.08, speed: 0.000062, angle: 4.1, planetR: 8.5, color: '#f59e0b', hasRing: true, hasMoon: false },
-      { rx: 0.47, ry: 0.3, tilt: 0.06, speed: 0.00004, angle: 1.1, planetR: 6, color: '#c084fc', hasRing: false, hasMoon: false }
-    ];
-
-    // Subtle slow asteroid belt particles between Earth & Saturn orbits
-    const asteroids = Array.from({ length: 48 }, (_, i) => ({
-      angle: (i / 48) * Math.PI * 2 + Math.random() * 0.2,
-      offset: (Math.random() - 0.5) * 0.025,
-      speed: 0.00008 + Math.random() * 0.00007,
-      size: 0.8 + Math.random() * 1.1
-    }));
-
-    const dust = Array.from({ length: 65 }, (_, i) => ({
-      angle: (i / 65) * Math.PI * 2 + Math.random() * 0.4,
-      radiusFactor: 0.16 + Math.random() * 0.52,
-      speed: (0.00009 + Math.random() * 0.00018) * (i % 2 === 0 ? 1 : -0.5),
-      length: 3 + Math.random() * 5,
-      color: ['#fbbf24', '#60a5fa', '#f8fafc', '#a78bfa', '#38bdf8'][i % 5],
-      alpha: 0.22 + Math.random() * 0.38
-    }));
-
-    let heroMoonAngle = 0;
-
-    function drawFrame() {
-      if (!isHeroVisible && !prefersReducedMotion) {
-        heroRaf = null;
+    function ensureSpaceLoop() {
+      if (isLightTheme()) {
+        ctx.clearRect(0, 0, w, h);
         return;
       }
-
-      ctx.clearRect(0, 0, width, height);
-      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-      const cx = width * (0.5 + (pointerX - 0.5) * 0.03);
-      const cy = height * (0.52 + (pointerY - 0.5) * 0.03);
-      const scale = Math.max(width, height);
-
-      if (!prefersReducedMotion) heroMoonAngle += 0.0035;
-
-      // Asteroid belt band
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(0.03);
-      ctx.fillStyle = isLight ? 'rgba(30, 41, 59, 0.24)' : 'rgba(203, 213, 225, 0.38)';
-      for (let i = 0; i < asteroids.length; i++) {
-        const a = asteroids[i];
-        if (!prefersReducedMotion) a.angle += a.speed;
-        const rx = (0.32 + a.offset) * scale;
-        const ry = (0.2 + a.offset * 0.65) * scale;
-        const ax = Math.cos(a.angle) * rx;
-        const ay = Math.sin(a.angle) * ry;
-        ctx.beginPath();
-        ctx.arc(ax, ay, a.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-
-      // Slow planetary orbit rings & planets (fast gradient glow instead of shadowBlur)
-      orbits.forEach((o) => {
-        if (!prefersReducedMotion) o.angle += o.speed * 16;
-        const rx = o.rx * scale;
-        const ry = o.ry * scale;
-
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(o.tilt);
-
-        ctx.beginPath();
-        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = isLight ? 'rgba(37, 99, 235, 0.13)' : 'rgba(148, 175, 224, 0.14)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        const px = Math.cos(o.angle) * rx;
-        const py = Math.sin(o.angle) * ry;
-
-        ctx.beginPath();
-        ctx.arc(px, py, o.planetR * 2.1, 0, Math.PI * 2);
-        ctx.fillStyle = o.color + '28';
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(px, py, o.planetR, 0, Math.PI * 2);
-        ctx.fillStyle = o.color;
-        ctx.fill();
-
-        if (o.hasRing) {
-          ctx.save();
-          ctx.translate(px, py);
-          ctx.rotate(-0.32);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, o.planetR * 2.1, o.planetR * 0.58, 0, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(253, 230, 138, 0.55)';
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        if (o.hasMoon) {
-          const mx = px + Math.cos(heroMoonAngle) * (o.planetR * 2.4);
-          const my = py + Math.sin(heroMoonAngle) * (o.planetR * 1.4);
-          ctx.beginPath();
-          ctx.arc(mx, my, 2, 0, Math.PI * 2);
-          ctx.fillStyle = '#e2e8f0';
-          ctx.fill();
-        }
-
-        ctx.restore();
-      });
-
-      // Slow solar stardust dashes without per-particle save/restore
-      const baseR = scale * 0.52;
-      ctx.lineWidth = 1.4;
-      ctx.lineCap = 'round';
-      for (let i = 0; i < dust.length; i++) {
-        const d = dust[i];
-        if (!prefersReducedMotion) d.angle += d.speed;
-        const r = d.radiusFactor * baseR;
-        const x = cx + Math.cos(d.angle) * r;
-        const y = cy + Math.sin(d.angle) * r * 0.65;
-        const dx = Math.cos(d.angle + Math.PI / 2) * (d.length * 0.5);
-        const dy = Math.sin(d.angle + Math.PI / 2) * (d.length * 0.5);
-
-        ctx.globalAlpha = isLight ? d.alpha * 0.5 : d.alpha;
-        ctx.strokeStyle = d.color;
-        ctx.beginPath();
-        ctx.moveTo(x - dx, y - dy);
-        ctx.lineTo(x + dx, y + dy);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-
-      if (!prefersReducedMotion && isHeroVisible) {
-        heroRaf = requestAnimationFrame(drawFrame);
+      if (!spaceRafId) {
+        spaceRafId = requestAnimationFrame(tick);
       }
     }
 
-    const heroVisObs = new IntersectionObserver(
-      (entries) => {
-        isHeroVisible = Boolean(entries[0]?.isIntersecting);
-        if (isHeroVisible && spaceStarted && !heroRaf && !prefersReducedMotion) {
-          heroRaf = requestAnimationFrame(drawFrame);
-        }
-      },
-      { threshold: 0 }
-    );
-    heroVisObs.observe(canvas);
+    window.addEventListener('ag-theme-change', ensureSpaceLoop);
 
     if (prefersReducedMotion) {
-      requestAnimationFrame(drawFrame);
+      ensureSpaceLoop();
     } else {
-      spaceStartCallbacks.push(() => {
-        if (isHeroVisible && !heroRaf) heroRaf = requestAnimationFrame(drawFrame);
-      });
+      spaceStartCallbacks.push(ensureSpaceLoop);
     }
   })();
+
+  // ─── 5. PARTICLE CANVASES ──────────────────────────────────────────────────
 
   function initParticleCanvas(canvasId, { count, colors, maxAlpha, interactive }) {
     const canvas = document.getElementById(canvasId);
@@ -692,16 +617,16 @@
   }
 
   initParticleCanvas('showcaseCanvas', {
-    count: 85,
-    colors: ['#fbbf24', '#60a5fa', '#818cf8', '#38bdf8'],
-    maxAlpha: 0.42,
+    count: 42,
+    colors: ['#fbbf24', '#60a5fa', '#818cf8'],
+    maxAlpha: 0.28,
     interactive: false
   });
 
   initParticleCanvas('prefooterCanvas', {
-    count: 110,
-    colors: ['#fbbf24', '#60a5fa', '#38bdf8', '#a78bfa'],
-    maxAlpha: 0.48,
+    count: 48,
+    colors: ['#fbbf24', '#60a5fa', '#38bdf8'],
+    maxAlpha: 0.3,
     interactive: true
   });
 
@@ -840,32 +765,53 @@
     });
   }
 
+  let roleTypeTimer = null;
+
   function runRoleType() {
     if (!typedText) return;
+    if (isLightTheme() || prefersReducedMotion) {
+      typedText.textContent = roles[0];
+      syncRoleChips(0);
+      roleTypeTimer = null;
+      return;
+    }
+
     const word = roles[roleIdx];
-    let wait = 140;
+    let wait = 220;
 
     if (!deleting) {
       typedText.textContent = word.slice(0, charIdx + 1);
       charIdx++;
       if (charIdx === word.length) {
         deleting = true;
-        wait = 2400;
+        wait = 3200;
       }
     } else {
       typedText.textContent = word.slice(0, charIdx - 1);
       charIdx--;
-      wait = 75;
+      wait = 115;
       if (charIdx === 0) {
         deleting = false;
         roleIdx = (roleIdx + 1) % roles.length;
         syncRoleChips(roleIdx);
-        wait = 450;
+        wait = 650;
       }
     }
-    setTimeout(runRoleType, wait);
+    roleTypeTimer = setTimeout(runRoleType, wait);
   }
   runRoleType();
+  window.addEventListener('ag-theme-change', () => {
+    if (roleTypeTimer) {
+      clearTimeout(roleTypeTimer);
+      roleTypeTimer = null;
+    }
+    if (isLightTheme()) {
+      if (typedText) typedText.textContent = roles[0];
+      syncRoleChips(0);
+    } else {
+      runRoleType();
+    }
+  });
 
   roleChips.forEach((chip) => {
     chip.addEventListener('click', () => {
@@ -885,13 +831,23 @@
         entries.forEach((entry) => {
           if (entry.isIntersecting && !started && span) {
             started = true;
+            if (isLightTheme()) {
+              span.textContent = fullText;
+              stmtObserver.unobserve(statementEl);
+              return;
+            }
             span.textContent = '';
             let idx = 0;
             const interval = setInterval(() => {
+              if (isLightTheme()) {
+                span.textContent = fullText;
+                clearInterval(interval);
+                return;
+              }
               idx++;
               span.textContent = fullText.slice(0, idx);
               if (idx >= fullText.length) clearInterval(interval);
-            }, 62);
+            }, 95);
             stmtObserver.unobserve(statementEl);
           }
         });
@@ -901,7 +857,7 @@
     stmtObserver.observe(statementEl);
   }
 
-  // Slow scroll-triggered live typing on all section headings
+  // Slow scroll-triggered live typing on all section headings (Dark mode only)
   (function initScrollHeadingTypewriter() {
     const headings = Array.from(document.querySelectorAll('[data-type-on-scroll]'));
     if (!headings.length || prefersReducedMotion) return;
@@ -916,6 +872,11 @@
           entries.forEach((entry) => {
             if (entry.isIntersecting && !isTyped) {
               isTyped = true;
+              if (isLightTheme()) {
+                heading.textContent = fullText;
+                obs.unobserve(heading);
+                return;
+              }
               heading.textContent = '';
               const textSpan = document.createElement('span');
               const cursorSpan = document.createElement('span');
@@ -926,15 +887,21 @@
 
               let i = 0;
               const timer = setInterval(() => {
+                if (isLightTheme()) {
+                  heading.textContent = fullText;
+                  clearInterval(timer);
+                  return;
+                }
                 i++;
                 textSpan.textContent = fullText.slice(0, i);
                 if (i >= fullText.length) {
                   clearInterval(timer);
                   setTimeout(() => {
-                    cursorSpan.style.opacity = '0.65';
-                  }, 600);
+                    cursorSpan.style.opacity = '0';
+                    cursorSpan.style.display = 'none';
+                  }, 450);
                 }
-              }, 68);
+              }, 95);
               obs.unobserve(heading);
             }
           });
@@ -1151,7 +1118,7 @@
       ghost: a.classList.contains('text-action-muted')
     }));
 
-    card.querySelectorAll('.preview-zoom-btn, .project-showcase-trigger').forEach((trigger) => {
+    card.querySelectorAll('.project-thumb, .preview-zoom-btn, .project-showcase-trigger').forEach((trigger) => {
       trigger.addEventListener('click', () => {
         openLightbox(
           {
@@ -1301,12 +1268,24 @@
     let rafId = null;
 
     function tickPhysics(now) {
-      const t = now * 0.002;
+      if (isLightTheme()) {
+        bodies.forEach((b) => {
+          b.active = false;
+          b.x = 0;
+          b.y = 0;
+          b.rot = 0;
+          b.el.style.transform = '';
+        });
+        rafId = null;
+        return;
+      }
+
+      const t = now * 0.00055;
       let needsSpring = false;
 
       bodies.forEach((b) => {
         if (b.active) {
-          b.vy += 0.42; // light gravity pull
+          b.vy += 0.25; // very gentle gravity pull
           b.y += b.vy;
           b.x += b.vx;
           b.rot += b.vrot;
@@ -1332,9 +1311,9 @@
           needsSpring = true;
         }
 
-        // Subtle continuous weightless antigravity float on resting B & K
-        const floatY = b.active ? 0 : Math.sin(t + b.phase) * 5;
-        const floatRot = b.active ? 0 : Math.cos(t * 0.8 + b.phase) * 1.6;
+        // Very slow weightless antigravity float on resting B & K
+        const floatY = b.active ? 0 : Math.sin(t + b.phase) * 3.5;
+        const floatRot = b.active ? 0 : Math.cos(t * 0.8 + b.phase) * 1.1;
         const finalY = b.y + floatY;
         const finalRot = b.rot + floatRot;
 
@@ -1349,20 +1328,29 @@
     }
 
     function startLoop() {
+      if (isLightTheme()) {
+        bodies.forEach((b) => {
+          b.el.style.transform = '';
+        });
+        return;
+      }
       if (!rafId) rafId = requestAnimationFrame(tickPhysics);
     }
 
-    function launchBody(b, power = 11) {
+    function launchBody(b, power = 8) {
+      if (isLightTheme()) return;
       b.active = true;
       b.vy = -power;
-      b.vx = (Math.random() - 0.5) * 6;
-      b.vrot = (Math.random() - 0.5) * 8;
+      b.vx = (Math.random() - 0.5) * 4;
+      b.vrot = (Math.random() - 0.5) * 5;
       startLoop();
     }
 
+    window.addEventListener('ag-theme-change', startLoop);
+
     bodies.forEach((b) => {
-      b.el.addEventListener('pointerenter', () => launchBody(b, 9.5));
-      b.el.addEventListener('pointerdown', () => launchBody(b, 13.5));
+      b.el.addEventListener('pointerenter', () => launchBody(b, 7));
+      b.el.addEventListener('pointerdown', () => launchBody(b, 9.5));
       b.el.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
