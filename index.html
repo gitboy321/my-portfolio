@@ -106,7 +106,7 @@
       <div class="page-container">
         <div class="section-split-header reveal">
           <span class="micro-tag">About</span>
-          <h2 class="section-heading" data-type-on-scroll="The person behind the work">The person behind the work</h2>
+          <h2 class="section-heading">The person behind the work</h2>
         </div>
 
         <div class="dark-showcase-frame reveal">
@@ -115,7 +115,10 @@
               <div class="showcase-photo-wrap">
                 <img src="Photos/photo.jpeg" alt="Bharath Kumar" />
               </div>
-              <div class="showcase-badge">Open to opportunities</div>
+              <div class="showcase-badge">
+                <span class="status-pulse-dot" aria-hidden="true"></span>
+                <span>Open to opportunities</span>
+              </div>
             </div>
 
             <div class="showcase-info-col">
@@ -229,20 +232,20 @@
     <!-- INTERACTIVE COLOR TOOL RIBBON + TYPING STATEMENT -->
     <section class="ribbon-statement-section">
       <div class="icon-ribbon" id="iconRibbon" aria-label="Core tools">
-        <button type="button" class="ribbon-circle" data-brand="py" aria-label="Python"><span>Py</span></button>
-        <button type="button" class="ribbon-circle" data-brand="sql" aria-label="SQL"><span>SQL</span></button>
-        <button type="button" class="ribbon-circle" data-brand="bi" aria-label="Power BI"><span>BI</span></button>
-        <button type="button" class="ribbon-circle" data-brand="fig" aria-label="Figma"><span>Fig</span></button>
-        <button type="button" class="ribbon-circle" data-brand="ai" aria-label="Adobe Illustrator"><span>Ai</span></button>
-        <button type="button" class="ribbon-circle" data-brand="ps" aria-label="Adobe Photoshop"><span>Ps</span></button>
-        <button type="button" class="ribbon-circle" data-brand="js" aria-label="JavaScript"><span>JS</span></button>
-        <button type="button" class="ribbon-circle" data-brand="react" aria-label="React"><span>React</span></button>
-        <button type="button" class="ribbon-circle" data-brand="git" aria-label="Git"><span>Git</span></button>
+        <button type="button" class="ribbon-circle" data-brand="py" data-skill-tab="analyst" title="Python" aria-label="Python"><span>Py</span></button>
+        <button type="button" class="ribbon-circle" data-brand="sql" data-skill-tab="analyst" title="SQL" aria-label="SQL"><span>SQL</span></button>
+        <button type="button" class="ribbon-circle" data-brand="bi" data-skill-tab="analyst" title="Power BI" aria-label="Power BI"><span>BI</span></button>
+        <button type="button" class="ribbon-circle" data-brand="fig" data-skill-tab="designer" title="Figma" aria-label="Figma"><span>Fig</span></button>
+        <button type="button" class="ribbon-circle" data-brand="ai" data-skill-tab="designer" title="Adobe Illustrator" aria-label="Adobe Illustrator"><span>Ai</span></button>
+        <button type="button" class="ribbon-circle" data-brand="ps" data-skill-tab="designer" title="Adobe Photoshop" aria-label="Adobe Photoshop"><span>Ps</span></button>
+        <button type="button" class="ribbon-circle" data-brand="js" data-skill-tab="developer" title="JavaScript" aria-label="JavaScript"><span>JS</span></button>
+        <button type="button" class="ribbon-circle" data-brand="react" data-skill-tab="developer" title="React" aria-label="React"><span>React</span></button>
+        <button type="button" class="ribbon-circle" data-brand="git" data-skill-tab="developer" title="Git" aria-label="Git"><span>Git</span></button>
       </div>
 
       <div class="page-container statement-wrap">
         <h2 class="typing-statement" id="typingStatement" data-full-text="Data, design, and software — engineered with clarity.">
-          <span class="statement-text">Data, design, and software — engineered with clarity.</span><span class="prism-caret prism-caret-lg" aria-hidden="true"></span>
+          <span class="statement-text">Data, design, and software — engineered with clarity.</span>
         </h2>
       </div>
     </section>
@@ -253,7 +256,7 @@
         <div class="section-split-header reveal">
           <div>
             <span class="micro-tag">Experience</span>
-            <h2 class="section-heading" data-type-on-scroll="Where I've worked">Where I've worked</h2>
+            <h2 class="section-heading">Where I've worked</h2>
           </div>
           <p class="section-header-aside">
             From Himalayan trekking leadership and analytics automation to AI DevOps pipelines.
@@ -345,7 +348,7 @@
         <div class="section-split-header reveal">
           <div>
             <span class="micro-tag">Skills</span>
-            <h2 class="section-heading" data-type-on-scroll="What I bring to the table">What I bring to the table</h2>
+            <h2 class="section-heading">What I bring to the table</h2>
           </div>
           <div class="skills-tabs" role="tablist" aria-label="Skill disciplines">
             <button class="tab-btn active" type="button" data-tab="analyst" role="tab" aria-selected="true">Data Analyst</button>
@@ -389,13 +392,13 @@
       </div>
     </section>
 
-    <!-- FEATURED PROJECTS -->
+    <!-- LATEST & FEATURED PROJECTS -->
     <section id="projects" class="editorial-section hairline-top">
       <div class="page-container">
         <div class="section-split-header reveal">
           <div>
-            <span class="micro-tag">Work</span>
-            <h2 class="section-heading" data-type-on-scroll="Featured projects">Featured projects</h2>
+            <span class="micro-tag">Latest Works</span>
+            <h2 class="section-heading">Latest &amp; Featured Works</h2>
           </div>
 
           <div class="projects-filter" role="tablist" aria-label="Filter projects">
@@ -407,17 +410,24 @@
         </div>
 
         <div class="projects-grid">
-          <article class="project-card reveal" data-cat="analyst">
+          <article class="project-card project-card-featured reveal" data-cat="analyst">
             <div class="project-thumb">
               <img loading="lazy" src="Projects/weather-pulse.svg" alt="WeatherPulse Dashboard" />
             </div>
             <div class="project-body">
               <div class="project-meta">
                 <span class="project-tag">Data Analyst</span>
-                <button class="preview-zoom-btn" type="button" hidden aria-hidden="true"></button>
+                <span class="project-tag project-tag-latest">Latest Work</span>
               </div>
               <h3>WeatherPulse</h3>
               <p>Real-time weather analytics and 5-day forecast intelligence dashboard built with Python, Pandas, Plotly, Streamlit, and the OpenWeather API.</p>
+              <div class="project-stack" aria-label="Technologies used">
+                <span class="stack-chip">Python</span>
+                <span class="stack-chip">Pandas</span>
+                <span class="stack-chip">Plotly</span>
+                <span class="stack-chip">Streamlit</span>
+                <span class="stack-chip">REST API</span>
+              </div>
               <div class="project-links">
                 <a href="https://github.com/gitboy321/WeatherPulse" class="text-action" target="_blank" rel="noreferrer">View Project</a>
                 <a href="https://github.com/gitboy321/WeatherPulse" class="text-action text-action-muted" target="_blank" rel="noreferrer">GitHub</a>
@@ -431,10 +441,15 @@
             <div class="project-body">
               <div class="project-meta">
                 <span class="project-tag">Developer</span>
-                <button class="preview-zoom-btn" type="button" hidden aria-hidden="true"></button>
+                <span class="project-tag project-tag-latest">Latest</span>
               </div>
               <h3>Personal Portfolio Website</h3>
-              <p>Fully responsive portfolio website built from scratch using HTML, CSS and JavaScript — featuring animations and GitHub Pages deployment.</p>
+              <p>Responsive portfolio engineered with semantic HTML, modern CSS, interactive command palette, dual Light/Dark themes, and automated deployment.</p>
+              <div class="project-stack">
+                <span class="stack-chip">HTML5</span>
+                <span class="stack-chip">CSS3</span>
+                <span class="stack-chip">JavaScript</span>
+              </div>
               <div class="project-links">
                 <a href="https://gitboy321.github.io/my-portfolio" class="text-action" target="_blank" rel="noreferrer">Live Demo</a>
                 <a href="https://github.com/gitboy321/my-portfolio" class="text-action text-action-muted" target="_blank" rel="noreferrer">GitHub</a>
@@ -449,10 +464,13 @@
             <div class="project-body">
               <div class="project-meta">
                 <span class="project-tag">Graphic Design</span>
-                <button class="preview-zoom-btn" type="button" hidden aria-hidden="true"></button>
               </div>
               <h3>Social Media Creatives</h3>
               <p>Pizza ads, sports posters, perfume campaigns and photo manipulations — designed for real brand vibes using Photoshop &amp; Illustrator.</p>
+              <div class="project-stack">
+                <span class="stack-chip">Photoshop</span>
+                <span class="stack-chip">Illustrator</span>
+              </div>
               <div class="project-links">
                 <button type="button" class="text-action project-showcase-trigger">View Project</button>
               </div>
@@ -466,10 +484,14 @@
             <div class="project-body">
               <div class="project-meta">
                 <span class="project-tag">Graphic Design</span>
-                <button class="preview-zoom-btn" type="button" hidden aria-hidden="true"></button>
               </div>
               <h3>Logo &amp; Brand Identity</h3>
               <p>7+ logo designs including BK, Binpin Jewelry, Betadur Constructions, Nexora Fashion and Veloura Fashion — built from scratch.</p>
+              <div class="project-stack">
+                <span class="stack-chip">Figma</span>
+                <span class="stack-chip">Illustrator</span>
+                <span class="stack-chip">Branding</span>
+              </div>
               <div class="project-links">
                 <button type="button" class="text-action project-showcase-trigger">View Project</button>
               </div>
@@ -483,10 +505,14 @@
             <div class="project-body">
               <div class="project-meta">
                 <span class="project-tag">Data Analyst</span>
-                <button class="preview-zoom-btn" type="button" hidden aria-hidden="true"></button>
               </div>
               <h3>Sales Dashboard</h3>
               <p>Interactive Power BI dashboard tracking ₹46.69M sales, 10K orders across regions with monthly trends and category breakdowns.</p>
+              <div class="project-stack">
+                <span class="stack-chip">Power BI</span>
+                <span class="stack-chip">DAX</span>
+                <span class="stack-chip">Excel</span>
+              </div>
               <div class="project-links">
                 <a href="https://github.com/gitboy321/Sales-Performance-EDA-Project" class="text-action" target="_blank" rel="noreferrer">View Project</a>
                 <a href="https://github.com/gitboy321/Sales-Performance-EDA-Project" class="text-action text-action-muted" target="_blank" rel="noreferrer">GitHub</a>
@@ -501,7 +527,6 @@
             <div class="project-body">
               <div class="project-meta">
                 <span class="project-tag">Data Analyst</span>
-                <button class="preview-zoom-btn" type="button" hidden aria-hidden="true"></button>
               </div>
               <h3>E-Commerce Sales &amp; Customer Insights</h3>
               <p>End-to-end sales and customer insights dashboard analyzing revenue trends, customer behavior and business KPIs using Python.</p>
@@ -519,7 +544,6 @@
             <div class="project-body">
               <div class="project-meta">
                 <span class="project-tag">Data Analyst</span>
-                <button class="preview-zoom-btn" type="button" hidden aria-hidden="true"></button>
               </div>
               <h3>Telecom Network Customer Experience</h3>
               <p>Analytics project examining telecom customer experience metrics, network performance and churn patterns using Python &amp; EDA.</p>
@@ -537,7 +561,6 @@
             <div class="project-body">
               <div class="project-meta">
                 <span class="project-tag">Data Analyst</span>
-                <button class="preview-zoom-btn" type="button" hidden aria-hidden="true"></button>
               </div>
               <h3>Customer Revenue Risk &amp; Retention</h3>
               <p>Comprehensive analytics on customer revenue risk, retention strategies and churn prediction using Python and data visualization.</p>
@@ -555,7 +578,6 @@
             <div class="project-body">
               <div class="project-meta">
                 <span class="project-tag">Data Analyst</span>
-                <button class="preview-zoom-btn" type="button" hidden aria-hidden="true"></button>
               </div>
               <h3>Hospital Care Dashboard</h3>
               <p>Healthcare analytics dashboard showing 352K revenue, department-wise billing, patient payment status and disease cost analysis.</p>
@@ -573,7 +595,6 @@
             <div class="project-body">
               <div class="project-meta">
                 <span class="project-tag">Data Science</span>
-                <button class="preview-zoom-btn" type="button" hidden aria-hidden="true"></button>
               </div>
               <h3>Used Car Price Predictor</h3>
               <p>ML-powered web app predicting used car prices based on brand, age, km driven, fuel type and transmission using Python &amp; scikit-learn.</p>
@@ -591,7 +612,6 @@
             <div class="project-body">
               <div class="project-meta">
                 <span class="project-tag">Data Analyst</span>
-                <button class="preview-zoom-btn" type="button" hidden aria-hidden="true"></button>
               </div>
               <h3>London Airbnb Analysis</h3>
               <p>Exploratory Data Analysis on London Airbnb listings using Pandas, Matplotlib &amp; Seaborn — uncovering pricing patterns and demand.</p>
@@ -609,7 +629,6 @@
             <div class="project-body">
               <div class="project-meta">
                 <span class="project-tag">Data Analyst</span>
-                <button class="preview-zoom-btn" type="button" hidden aria-hidden="true"></button>
               </div>
               <h3>Bank Customer Churn</h3>
               <p>Binary classification EDA to identify churning bank customers using demographic, financial and activity data with Python &amp; Seaborn.</p>
@@ -629,7 +648,7 @@
         <div class="section-split-header reveal">
           <div>
             <span class="micro-tag">Certifications</span>
-            <h2 class="section-heading" data-type-on-scroll="My certifications">My certifications</h2>
+            <h2 class="section-heading">My certifications</h2>
           </div>
           <p class="section-header-aside">
             Courses and certifications I've completed to sharpen my skills.
@@ -669,7 +688,7 @@
         <div class="section-split-header reveal">
           <div>
             <span class="micro-tag">Gallery</span>
-            <h2 class="section-heading" data-type-on-scroll="Life Moments">Life Moments</h2>
+            <h2 class="section-heading">Life Moments</h2>
           </div>
           <p class="section-header-aside">
             Milestones from engineering graduation and Himalayan expeditions.
@@ -717,7 +736,7 @@
         <div class="contact-card-xl reveal">
           <div class="contact-card-head">
             <span class="micro-tag">Contact</span>
-            <h2 class="section-heading" data-type-on-scroll="Let's build something together">Let's build something together</h2>
+            <h2 class="section-heading">Let's build something together</h2>
             <p class="contact-sub">Whether you have a project in mind or just want to connect — my inbox is always open.</p>
           </div>
 
@@ -788,9 +807,7 @@
       <div class="page-container">
         <div class="prefooter-dark-card reveal">
           <div class="prefooter-content">
-            <h2 class="prefooter-heading" data-type-on-scroll="Ready to collaborate">
-              Ready to collaborate<span class="prism-caret prism-caret-lg" aria-hidden="true"></span>
-            </h2>
+            <h2 class="prefooter-heading">Ready to collaborate</h2>
             <p>Download my role-specific resume or start a conversation directly.</p>
             <div class="prefooter-actions">
               <a href="resumes/S_Bharath_Kumar_Data_Analyst.pdf" class="btn-inverse-pill" download>Data Analyst CV</a>
@@ -866,13 +883,17 @@
   <!-- LIGHTBOX MODAL -->
   <div id="lightboxModal" class="lightbox-backdrop" hidden aria-hidden="true">
     <div class="lightbox-panel" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
-      <div class="lightbox-header">
-        <div>
-          <span id="lightboxTag" class="micro-tag">Preview</span>
-          <h3 id="lightboxTitle">Preview</h3>
+        <div class="lightbox-header">
+          <div>
+            <span id="lightboxTag" class="micro-tag">Preview</span>
+            <h3 id="lightboxTitle">Preview</h3>
+          </div>
+          <div class="lightbox-header-actions">
+            <button id="lightboxPrev" class="circle-nav-btn" type="button" aria-label="Previous item">&lsaquo;</button>
+            <button id="lightboxNext" class="circle-nav-btn" type="button" aria-label="Next item">&rsaquo;</button>
+            <button id="lightboxClose" class="circle-nav-btn" type="button" aria-label="Close preview">&times;</button>
+          </div>
         </div>
-        <button id="lightboxClose" class="circle-nav-btn" type="button" aria-label="Close preview">&times;</button>
-      </div>
       <div class="lightbox-media">
         <img id="lightboxImg" src="" alt="" />
       </div>
@@ -880,6 +901,21 @@
       <div id="lightboxLinks" class="lightbox-links"></div>
     </div>
   </div>
+
+  <!-- COMMAND PALETTE (CTRL+K QUICK JUMP & ACTIONS) -->
+  <div id="cmdModal" class="cmd-backdrop" hidden aria-hidden="true">
+    <div class="cmd-panel" role="dialog" aria-modal="true" aria-label="Quick command palette">
+      <div class="cmd-input-row">
+        <span class="cmd-prompt">&gt;</span>
+        <input id="cmdSearchInput" type="text" placeholder="Type a section, project discipline, or action..." autocomplete="off" spellcheck="false" />
+        <button id="cmdCloseBtn" class="cmd-esc" type="button" aria-label="Close palette">ESC</button>
+      </div>
+      <ul id="cmdList" class="cmd-list" role="listbox"></ul>
+    </div>
+  </div>
+
+  <!-- TOAST FEEDBACK PILL -->
+  <div id="siteToast" class="site-toast" role="status" aria-live="polite"></div>
 
   <script src="script.js"></script>
 </body>
