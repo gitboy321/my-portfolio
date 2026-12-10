@@ -1,9 +1,31 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" class="hero-text-pending hero-bg-pending">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bharath Kumar — Data Analyst · Designer · Developer</title>
+  <script>
+    (function () {
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      window.scrollTo(0, 0);
+      try {
+        var t = localStorage.getItem('ag-portfolio-theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+      var introSeen = false;
+      try {
+        introSeen = localStorage.getItem('ag-portfolio-intro-seen') === '1';
+      } catch (e) {}
+      if (!introSeen && (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        document.documentElement.classList.add('intro-active', 'hero-text-pending');
+      }
+    })();
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -30,42 +52,67 @@
     gtag('config', 'G-V19G4H8JC2');
   </script>
 </head>
-<body>
-  <!-- Persistent Full-Page Space Background -->
-  <div class="page-ambient-layer" aria-hidden="true">
-    <div class="ambient-glow glow-a"></div>
-    <div class="ambient-glow glow-b"></div>
-    <div class="ambient-glow glow-c"></div>
-    <canvas id="ambientFieldCanvas"></canvas>
+<body class="antigravity-site">
+  <!-- First-Time New User 2-Second 3D Logo Intro Reveal (No Box Background, Zero Text) -->
+  <div id="siteIntro" class="site-intro" role="presentation" aria-label="Site opening 3D logo animation">
+    <div class="intro-stage">
+      <div class="intro-ring-inner" aria-hidden="true"></div>
+      <div class="intro-logo-3d" id="introLogo3d">
+        <div class="intro-logo-card">
+          <img src="Photos/Bklogo.png" alt="BK Logo" />
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- Top Scroll Progress -->
+  <!-- Subtle Morphing Ambient Particle Backdrop -->
+  <div class="page-ambient-layer" aria-hidden="true">
+    <canvas id="heroParticleCanvas"></canvas>
+  </div>
+
+  <!-- Top Scroll Progress Hairline -->
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-  <!-- Back to top -->
+  <!-- Floating Back to Top Pill -->
   <button class="back-to-top" id="backToTop" type="button" title="Back to top" aria-label="Back to top">&uarr;</button>
 
-  <!-- Fixed Header -->
+  <!-- Right-Edge Minimal Page Rail -->
+  <nav class="page-rail" id="pageRail" aria-label="Page sections">
+    <a href="#home" class="rail-dot active" data-rail="home" aria-label="Home page"><span class="rail-tip">Home</span></a>
+    <a href="#about" class="rail-dot" data-rail="about" aria-label="About page"><span class="rail-tip">About</span></a>
+    <a href="#skills" class="rail-dot" data-rail="skills" aria-label="Skills page"><span class="rail-tip">Skills</span></a>
+    <a href="#experience" class="rail-dot" data-rail="experience" aria-label="Experience page"><span class="rail-tip">Experience</span></a>
+    <a href="#projects" class="rail-dot" data-rail="projects" aria-label="Works page"><span class="rail-tip">Works</span></a>
+    <a href="#additional" class="rail-dot" data-rail="additional" aria-label="Certifications page"><span class="rail-tip">Certifications</span></a>
+    <a href="#gallery" class="rail-dot" data-rail="gallery" aria-label="Gallery page"><span class="rail-tip">Gallery</span></a>
+    <a href="#contact" class="rail-dot" data-rail="contact" aria-label="Contact page"><span class="rail-tip">Contact</span></a>
+  </nav>
+
+  <!-- Fixed Clean Editorial Header -->
   <header class="site-header" id="siteHeader">
     <nav class="navbar" id="navbar" aria-label="Main navigation">
-      <a href="#home" class="nav-brand" aria-label="Home">
+      <a href="#home" class="nav-brand" aria-label="Bharath Kumar Home">
         <img src="Photos/Bklogo.png" alt="BK Logo" class="nav-logo-img" />
+        <span class="nav-brand-name">Bharath Kumar</span>
       </a>
 
       <ul class="nav-links" id="navLinks">
         <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
         <li><a href="#experience">Experience</a></li>
+        <li><a href="#projects">Works</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
 
       <div class="nav-right">
         <a href="https://github.com/gitboy321" target="_blank" rel="noreferrer" class="btn-nav-outline">
-          GitHub
+          GitHub &#8599;
         </a>
         <a href="#resumes" class="btn-nav-primary">
-          Resume
+          Resume &darr;
         </a>
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme" title="Switch Light / Dark mode">
           <span class="theme-label-light">Dark</span>
           <span class="theme-label-dark">Light</span>
         </button>
@@ -76,40 +123,51 @@
     </nav>
   </header>
 
-  <main>
-    <!-- PAGE 1: FULL-SCREEN HOME -->
-    <section id="home" class="hero">
-      <div class="page-container hero-inner">
-        <p class="hero-eyebrow hero-seq hero-seq-1">Data Analyst · Designer · Developer</p>
+  <main id="mainContent">
+    <!-- SECTION 1: HERO (ANTIGRAVITY SWIRL PARTICLES + TYPED HEADLINE + DUAL PILLS) -->
+    <section id="home" class="ag-hero ag-page is-page-entered is-page-active">
+      <div class="page-container ag-hero-inner">
+        <div class="ag-brand-chip hero-seq hero-seq-1">
+          <img src="Photos/Bklogo.png" alt="" class="chip-mark" aria-hidden="true" />
+          <span>Data Analyst &middot; Designer &middot; Developer</span>
+        </div>
+
         <h1 class="hero-title" id="heroTitle" aria-label="Where data meets design and software.">
           <span class="hero-title-ghost" aria-hidden="true">Where data meets design and software.</span>
-          <span class="hero-title-live"><span id="heroTitleText"></span><span id="heroTitleCursor" class="type-cursor" aria-hidden="true"></span></span>
+          <span class="hero-title-live"><span id="heroTitleText"></span><span id="heroTitleCursor" class="prism-caret" aria-hidden="true"></span></span>
         </h1>
+
         <p class="hero-subtitle hero-seq hero-seq-2">
-          I turn complex datasets into clear decisions, pixels into memorable experiences, and bold ideas into working software.
+          Turning complex datasets into clear decisions, pixels into memorable interfaces, and bold ideas into fast working software.
         </p>
 
         <div class="hero-actions hero-seq hero-seq-3">
-          <a href="#contact" class="btn-secondary-glass">Get in touch</a>
-          <a href="#projects" class="btn-primary-pill">View my work</a>
+          <a href="#contact" class="btn-secondary-pill">Get in touch</a>
+          <a href="#projects" class="btn-primary-pill">View my work &darr;</a>
         </div>
       </div>
 
       <a href="#about" class="hero-scroll-cue hero-seq hero-seq-4" aria-label="Scroll to About">
         <span>Scroll</span>
-        <div class="scroll-line" aria-hidden="true"></div>
+        <span class="scroll-line" aria-hidden="true"></span>
       </a>
     </section>
 
-    <!-- PAGE 2: FULL ABOUT + PORTRAIT SHOWCASE + BACKGROUND -->
-    <section id="about" class="about-page-section hairline-top">
+    <!-- SECTION 2: ABOUT SHOWCASE (DARK ROUNDED CARD STAGE LIKE ANTIGRAVITY SHOWCASE) -->
+    <section id="about" class="ag-section ag-section-bordered ag-page">
       <div class="page-container">
         <div class="section-split-header reveal">
-          <span class="micro-tag">About</span>
-          <h2 class="section-heading">The person behind the work</h2>
+          <div>
+            <span class="micro-tag">About</span>
+            <h2 class="section-heading">The person behind the work</h2>
+          </div>
+          <p class="section-header-aside">
+            Engineering graduate from Bengaluru bridging analytical precision, design systems, and software craft.
+          </p>
         </div>
 
         <div class="dark-showcase-frame reveal">
+          <div class="showcase-aurora-halo" aria-hidden="true"></div>
           <div class="showcase-grid">
             <div class="showcase-photo-col">
               <div class="showcase-photo-wrap">
@@ -117,13 +175,13 @@
               </div>
               <div class="showcase-badge">
                 <span class="status-pulse-dot" aria-hidden="true"></span>
-                <span>Open to opportunities</span>
+                <span>Open to 2026 Opportunities</span>
               </div>
             </div>
 
             <div class="showcase-info-col">
               <div class="terminal-topbar">
-                <span class="terminal-status">12.97° N, 77.59° E · BENGALURU, INDIA</span>
+                <span class="terminal-status">12.97&deg; N, 77.59&deg; E &middot; BENGALURU, INDIA</span>
                 <span class="terminal-path" id="heroTime">--:-- IST</span>
               </div>
 
@@ -133,7 +191,7 @@
               </div>
 
               <p class="showcase-summary">
-                Hi! I'm <strong>Bharath Kumar</strong> — a multi-disciplinary creator based in <strong>Bengaluru, India</strong>. With hands-on experience in data analysis, visual design, and software development, I bring a rare combination of left-brain logic and right-brain creativity to every project.
+                Hi! I'm <strong>Bharath Kumar</strong> — a multi-disciplinary creator based in <strong>Bengaluru, India</strong>. With hands-on experience in data analysis, visual design, and software development, I bring left-brain logic and right-brain creativity to every build.
               </p>
 
               <div class="showcase-stats">
@@ -142,8 +200,8 @@
                   <span class="sc-stat-label">Roles mastered</span>
                 </div>
                 <div class="sc-stat">
-                  <span class="sc-stat-num">10+</span>
-                  <span class="sc-stat-label">Projects built</span>
+                  <span class="sc-stat-num">12+</span>
+                  <span class="sc-stat-label">Projects shipped</span>
                 </div>
                 <div class="sc-stat">
                   <span class="sc-stat-num">100%</span>
@@ -152,11 +210,11 @@
               </div>
 
               <div class="showcase-resumes" id="resumes">
-                <span class="resume-text">You can download my resume down by clicking on role.</span>
+                <span class="resume-text">Select a tailored role resume to download:</span>
                 <div class="resume-btns">
-                  <a href="resumes/S_Bharath_Kumar_Data_Analyst.pdf" class="btn-inverse-pill" download>Data Analyst CV</a>
-                  <a href="resumes/S.BharathKumar_Developer.pdf" class="btn-inverse-glass" download>Developer CV</a>
-                  <a href="resumes/Bharath_Designs_.pdf" class="btn-inverse-glass" download>Designer CV</a>
+                  <a href="resumes/S_Bharath_Kumar_Data_Analyst.pdf" class="btn-inverse-pill" download>Data Analyst CV &darr;</a>
+                  <a href="resumes/S.BharathKumar_Developer.pdf" class="btn-inverse-glass" download>Developer CV &darr;</a>
+                  <a href="resumes/Bharath_Designs_.pdf" class="btn-inverse-glass" download>Designer CV &darr;</a>
                 </div>
               </div>
             </div>
@@ -229,122 +287,31 @@
       </div>
     </section>
 
-    <!-- INTERACTIVE COLOR TOOL RIBBON + TYPING STATEMENT -->
-    <section class="ribbon-statement-section">
-      <div class="icon-ribbon" id="iconRibbon" aria-label="Core tools">
-        <button type="button" class="ribbon-circle" data-brand="py" data-skill-tab="analyst" title="Python" aria-label="Python"><span>Py</span></button>
-        <button type="button" class="ribbon-circle" data-brand="sql" data-skill-tab="analyst" title="SQL" aria-label="SQL"><span>SQL</span></button>
-        <button type="button" class="ribbon-circle" data-brand="bi" data-skill-tab="analyst" title="Power BI" aria-label="Power BI"><span>BI</span></button>
-        <button type="button" class="ribbon-circle" data-brand="fig" data-skill-tab="designer" title="Figma" aria-label="Figma"><span>Fig</span></button>
-        <button type="button" class="ribbon-circle" data-brand="ai" data-skill-tab="designer" title="Adobe Illustrator" aria-label="Adobe Illustrator"><span>Ai</span></button>
-        <button type="button" class="ribbon-circle" data-brand="ps" data-skill-tab="designer" title="Adobe Photoshop" aria-label="Adobe Photoshop"><span>Ps</span></button>
-        <button type="button" class="ribbon-circle" data-brand="js" data-skill-tab="developer" title="JavaScript" aria-label="JavaScript"><span>JS</span></button>
-        <button type="button" class="ribbon-circle" data-brand="react" data-skill-tab="developer" title="React" aria-label="React"><span>React</span></button>
-        <button type="button" class="ribbon-circle" data-brand="git" data-skill-tab="developer" title="Git" aria-label="Git"><span>Git</span></button>
-      </div>
-
-      <div class="page-container statement-wrap">
-        <h2 class="typing-statement" id="typingStatement" data-full-text="Data, design, and software — engineered with clarity.">
-          <span class="statement-text">Data, design, and software — engineered with clarity.</span>
-        </h2>
-      </div>
-    </section>
-
-    <!-- EXPERIENCE (STRUCTURED BOXES GRID) -->
-    <section id="experience" class="editorial-section hairline-top">
-      <div class="page-container">
-        <div class="section-split-header reveal">
-          <div>
-            <span class="micro-tag">Experience</span>
-            <h2 class="section-heading">Where I've worked</h2>
-          </div>
-          <p class="section-header-aside">
-            From Himalayan trekking leadership and analytics automation to AI DevOps pipelines.
-          </p>
-        </div>
-
-        <div class="exp-boxes-grid">
-          <article class="exp-box exp-box-featured reveal">
-            <div class="exp-box-top">
-              <span class="exp-num">01</span>
-              <span class="exp-date">Jul 2026 – Sep 2026</span>
-            </div>
-            <h3>Business Data Analyst &amp; Graphic Designer</h3>
-            <span class="exp-company">Dechub — Bengaluru, Karnataka</span>
-            <ul class="exp-points">
-              <li>Analyzed business and operational datasets to uncover trends, track KPIs, and support data-driven decisions.</li>
-              <li>Designed visual reports, dashboards, and brand creatives combining analytical clarity with clean visual storytelling.</li>
-              <li>Created marketing graphics, social media assets, and UI/brand layouts using Figma, Adobe Illustrator, and Photoshop.</li>
-              <li>Collaborated across teams to translate complex business metrics into clear, stakeholder-ready presentations.</li>
-            </ul>
-          </article>
-
-          <article class="exp-box reveal">
-            <div class="exp-box-top">
-              <span class="exp-num">02</span>
-              <span class="exp-date">May 15, 2026 – May 26, 2026</span>
-            </div>
-            <h3>Assistant Trek Leader Intern</h3>
-            <span class="exp-company">Indiahikes — Uttarakhand, India</span>
-            <ul class="exp-points">
-              <li>Kuari Pass trek in Himalayas.</li>
-              <li>Assisted Trek Leaders in conducting multi-day Himalayan trekking expeditions safely and efficiently.</li>
-              <li>Guided and supported trekkers throughout the trek while ensuring their safety, motivation, and well-being.</li>
-              <li>Coordinated campsite activities, including tent setup, meal arrangements, and equipment management.</li>
-              <li>Monitored trekkers' health and acclimatization and provided basic first aid support whenever required.</li>
-            </ul>
-          </article>
-
-          <article class="exp-box reveal">
-            <div class="exp-box-top">
-              <span class="exp-num">03</span>
-              <span class="exp-date">Dec 2025 – Apr 2026</span>
-            </div>
-            <h3>Data Analyst Intern</h3>
-            <span class="exp-company">Fortune Cloud — Bengaluru, Karnataka</span>
-            <ul class="exp-points">
-              <li>Completed internship as a Data Analyst working on real-world data projects</li>
-              <li>Gained hands-on experience in data analysis, visualization and reporting</li>
-              <li>Worked on data cleaning, EDA and deriving business insights from datasets</li>
-              <li>Applied Python, SQL and visualization tools to support data-driven decisions</li>
-            </ul>
-          </article>
-
-          <article class="exp-box reveal">
-            <div class="exp-box-top">
-              <span class="exp-num">04</span>
-              <span class="exp-date">Jul 2025 – Oct 2025</span>
-            </div>
-            <h3>Data Analyst Intern</h3>
-            <span class="exp-company">Inditronics Pvt Ltd — Pune, Maharashtra</span>
-            <ul class="exp-points">
-              <li>Cleaned and standardized 50,000+ records using Python and Excel, improving data accuracy</li>
-              <li>Built automated data quality validation scripts reducing manual effort by 30%</li>
-              <li>Designed Power BI dashboards tracking 8–10 KPIs for management reporting</li>
-              <li>Recognized as Employee of the Month for analytical performance</li>
-            </ul>
-          </article>
-
-          <article class="exp-box reveal">
-            <div class="exp-box-top">
-              <span class="exp-num">05</span>
-              <span class="exp-date">Oct 2024 – Feb 2025</span>
-            </div>
-            <h3>AI DevOps Intern</h3>
-            <span class="exp-company">Roman Technologies – IBM Collaboration — Bengaluru</span>
-            <ul class="exp-points">
-              <li>Optimized deployment speed using CI/CD pipelines reducing production issues</li>
-              <li>Improved deployment reliability through DevOps automation practices</li>
-              <li>Maintained stable production environments with continuous integration</li>
-            </ul>
-          </article>
+    <!-- SECTION 3: WAVY ICON BOUNCERS + SKILLS MATRIX + CLOSING STATEMENT -->
+    <section id="skills" class="ag-section ag-section-bordered ag-page ag-page-tinted">
+      <svg aria-hidden="true" width="1" height="1" style="position:absolute;opacity:0;pointer-events:none;">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#2563eb" />
+            <stop offset="100%" stop-color="#60a5fa" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="ribbon-statement-band">
+        <div class="icon-ribbon" id="iconRibbon" aria-label="Interactive tools ribbon">
+          <button type="button" class="ribbon-circle" data-brand="py" data-skill-tab="analyst" title="Python" aria-label="Python"><span>Py</span></button>
+          <button type="button" class="ribbon-circle" data-brand="sql" data-skill-tab="analyst" title="SQL" aria-label="SQL"><span>SQL</span></button>
+          <button type="button" class="ribbon-circle" data-brand="bi" data-skill-tab="analyst" title="Power BI" aria-label="Power BI"><span>BI</span></button>
+          <button type="button" class="ribbon-circle" data-brand="fig" data-skill-tab="designer" title="Figma" aria-label="Figma"><span>Fig</span></button>
+          <button type="button" class="ribbon-circle" data-brand="ai" data-skill-tab="designer" title="Adobe Illustrator" aria-label="Adobe Illustrator"><span>Ai</span></button>
+          <button type="button" class="ribbon-circle" data-brand="ps" data-skill-tab="designer" title="Adobe Photoshop" aria-label="Adobe Photoshop"><span>Ps</span></button>
+          <button type="button" class="ribbon-circle" data-brand="js" data-skill-tab="developer" title="JavaScript" aria-label="JavaScript"><span>JS</span></button>
+          <button type="button" class="ribbon-circle" data-brand="react" data-skill-tab="developer" title="React" aria-label="React"><span>React</span></button>
+          <button type="button" class="ribbon-circle" data-brand="git" data-skill-tab="developer" title="Git" aria-label="Git"><span>Git</span></button>
         </div>
       </div>
-    </section>
 
-    <!-- SKILLS -->
-    <section id="skills" class="editorial-section hairline-top">
-      <div class="page-container">
+      <div class="page-container skills-matrix-wrap">
         <div class="section-split-header reveal">
           <div>
             <span class="micro-tag">Skills</span>
@@ -389,11 +356,115 @@
             <div class="skill-card"><div class="skill-ring-wrap"><svg class="skill-ring" viewBox="0 0 80 80"><circle class="ring-bg" cx="40" cy="40" r="32"/><circle class="ring-fill" cx="40" cy="40" r="32" data-pct="72"/></svg><span class="skill-pct">72%</span></div><h4>MySQL / MongoDB</h4></div>
           </div>
         </div>
+
+        <div class="statement-wrap reveal">
+          <h2 class="typing-statement" id="typingStatement" data-full-text="Data, design, and software — engineered with clarity.">
+            <span class="statement-text"></span><span class="prism-caret" aria-hidden="true"></span>
+          </h2>
+        </div>
       </div>
     </section>
 
-    <!-- LATEST & FEATURED PROJECTS -->
-    <section id="projects" class="editorial-section hairline-top">
+    <!-- SECTION 4: EXPERIENCE (ANTIGRAVITY SPLIT FEATURE + CLEAN BENTO GRID) -->
+    <section id="experience" class="ag-section ag-section-bordered ag-page">
+      <div class="page-container">
+        <div class="section-split-header reveal">
+          <div>
+            <span class="micro-tag">Experience</span>
+            <h2 class="section-heading">Where I've worked</h2>
+          </div>
+          <p class="section-header-aside">
+            From analytics automation and product graphics to Himalayan trekking leadership and DevOps CI/CD.
+          </p>
+        </div>
+
+        <div class="exp-bento-layout">
+          <article class="exp-feature-split reveal">
+            <div class="exp-feature-copy">
+              <div class="exp-meta-row">
+                <span class="exp-num">01 &middot; Featured</span>
+                <span class="exp-date">Jul 2026 – Sep 2026</span>
+              </div>
+              <h3>Business Data Analyst &amp; Graphic Designer</h3>
+              <span class="exp-company">Dechub &mdash; Bengaluru, Karnataka</span>
+              <p class="exp-lead">
+                Combining operational dataset modeling with executive dashboard storytelling and brand creatives across teams.
+              </p>
+            </div>
+            <div class="exp-feature-card-dark">
+              <div class="exp-dark-aura" aria-hidden="true"></div>
+              <ul class="exp-points">
+                <li>Analyzed business and operational datasets to uncover trends, track KPIs, and guide strategic decisions.</li>
+                <li>Designed visual reports, dashboards, and brand creatives uniting clarity with visual craft.</li>
+                <li>Built marketing graphics, social media assets, and UI layouts using Figma, Illustrator, and Photoshop.</li>
+                <li>Translated complex operational metrics into clear, stakeholder-ready presentations.</li>
+              </ul>
+            </div>
+          </article>
+
+          <div class="exp-boxes-grid">
+            <article class="exp-box reveal">
+              <div class="exp-box-top">
+                <span class="exp-num">02</span>
+                <span class="exp-date">May 15 – May 26, 2026</span>
+              </div>
+              <h3>Assistant Trek Leader Intern</h3>
+              <span class="exp-company">Indiahikes &mdash; Uttarakhand, India</span>
+              <ul class="exp-points">
+                <li>Kuari Pass Himalayan expedition — co-led multi-day alpine batches safely and efficiently.</li>
+                <li>Supported trekkers' safety, acclimatization monitoring, campsite logistics, and first aid readiness.</li>
+                <li>Coordinated campsite operations across equipment, tents, and trail discipline.</li>
+              </ul>
+            </article>
+
+            <article class="exp-box reveal">
+              <div class="exp-box-top">
+                <span class="exp-num">03</span>
+                <span class="exp-date">Dec 2025 – Apr 2026</span>
+              </div>
+              <h3>Data Analyst Intern</h3>
+              <span class="exp-company">Fortune Cloud &mdash; Bengaluru, Karnataka</span>
+              <ul class="exp-points">
+                <li>Delivered end-to-end production data analysis projects covering cleaning and EDA.</li>
+                <li>Built SQL pipelines and Python notebooks uncovering actionable business insights.</li>
+                <li>Designed decision-ready KPI reports and executive visual stories.</li>
+              </ul>
+            </article>
+
+            <article class="exp-box reveal">
+              <div class="exp-box-top">
+                <span class="exp-num">04</span>
+                <span class="exp-date">Jul 2025 – Oct 2025</span>
+              </div>
+              <h3>Data Analyst Intern</h3>
+              <span class="exp-company">Inditronics Pvt Ltd &mdash; Pune, Maharashtra</span>
+              <ul class="exp-points">
+                <li>Standardized 50,000+ operational records using Python and Excel, boosting data reliability.</li>
+                <li>Built automated QA validation scripts cutting manual spreadsheet work by 30%.</li>
+                <li>Created Power BI dashboards tracking 8–10 KPIs; recognized as Employee of the Month.</li>
+              </ul>
+            </article>
+
+            <article class="exp-box reveal">
+              <div class="exp-box-top">
+                <span class="exp-num">05</span>
+                <span class="exp-date">Oct 2024 – Feb 2025</span>
+              </div>
+              <h3>AI DevOps Intern</h3>
+              <span class="exp-company">Roman Technologies &ndash; IBM Collaboration &mdash; Bengaluru</span>
+              <ul class="exp-points">
+                <li>Accelerated deployment cycles using automated CI/CD pipelines, reducing release regressions.</li>
+                <li>Improved production stability through DevOps automation and continuous validation.</li>
+                <li>Maintained resilient environments alongside automated release workflows.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: LATEST WORKS (INTERACTIVE ANTIGRAVITY SPOTLIGHT + COMPACT VISUAL DECK) -->
+    <section id="projects" class="ag-section ag-section-bordered ag-page ag-page-tinted">
       <div class="page-container">
         <div class="section-split-header reveal">
           <div>
@@ -401,39 +472,75 @@
             <h2 class="section-heading">Latest &amp; Featured Works</h2>
           </div>
 
-          <div class="projects-filter" role="tablist" aria-label="Filter projects">
-            <button class="filter-btn active" type="button" data-filter="all" role="tab" aria-selected="true">All <span class="filter-count">12</span></button>
-            <button class="filter-btn" type="button" data-filter="analyst" role="tab" aria-selected="false">Data Analyst <span class="filter-count">9</span></button>
-            <button class="filter-btn" type="button" data-filter="designer" role="tab" aria-selected="false">Graphic Design <span class="filter-count">2</span></button>
-            <button class="filter-btn" type="button" data-filter="developer" role="tab" aria-selected="false">Developer <span class="filter-count">1</span></button>
+          <div class="projects-toolbar">
+            <div class="projects-filter" role="tablist" aria-label="Filter projects">
+              <button class="filter-btn active" type="button" data-filter="all" role="tab" aria-selected="true">All <span class="filter-count">12</span></button>
+              <button class="filter-btn" type="button" data-filter="analyst" role="tab" aria-selected="false">Data Analyst <span class="filter-count">9</span></button>
+              <button class="filter-btn" type="button" data-filter="designer" role="tab" aria-selected="false">Graphic Design <span class="filter-count">2</span></button>
+              <button class="filter-btn" type="button" data-filter="developer" role="tab" aria-selected="false">Developer <span class="filter-count">1</span></button>
+            </div>
+            <div class="projects-scroll-nav" aria-label="Project controls">
+              <button type="button" class="circle-nav-btn" id="projScrollPrev" aria-label="Previous project">&lsaquo;</button>
+              <span class="proj-page-status" id="projPageStatus">01 / 12</span>
+              <button type="button" class="circle-nav-btn" id="projScrollNext" aria-label="Next project">&rsaquo;</button>
+              <button type="button" class="proj-view-toggle" id="projViewAllBtn" aria-pressed="false">Grid View</button>
+            </div>
           </div>
         </div>
 
-        <div class="projects-grid">
-          <article class="project-card project-card-featured reveal" data-cat="analyst">
+        <!-- Active Project Spotlight Stage -->
+        <div class="proj-spotlight reveal" id="projSpotlight">
+          <div class="spotlight-aura" aria-hidden="true"></div>
+          <div class="spotlight-media">
+            <img id="spotlightImg" src="Projects/weather-pulse.svg" alt="WeatherPulse Dashboard" />
+            <button type="button" class="spotlight-zoom-btn" id="spotlightZoomBtn" aria-label="Expand project preview">Expand &nearr;</button>
+          </div>
+          <div class="spotlight-copy">
+            <div class="spotlight-top-meta">
+              <span class="spotlight-idx" id="spotlightIdx">01</span>
+              <span class="spotlight-tag" id="spotlightTag">Data Analyst</span>
+            </div>
+            <h3 class="spotlight-title" id="spotlightTitle">WeatherPulse</h3>
+            <p class="spotlight-desc" id="spotlightDesc">Real-time weather analytics and 5-day forecast intelligence dashboard built with Python, Pandas, Plotly, Streamlit, and OpenWeather API.</p>
+            <div class="spotlight-stack" id="spotlightStack">
+              <span class="stack-chip">Python</span>
+              <span class="stack-chip">Pandas</span>
+              <span class="stack-chip">Plotly</span>
+              <span class="stack-chip">Streamlit</span>
+            </div>
+            <div class="spotlight-actions" id="spotlightActions">
+              <a href="https://github.com/gitboy321/WeatherPulse" class="btn-inverse-pill" target="_blank" rel="noreferrer">View Project &rarr;</a>
+              <a href="https://github.com/gitboy321/WeatherPulse" class="btn-inverse-glass" target="_blank" rel="noreferrer">GitHub</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Selector Filmstrip / Toggleable Grid -->
+        <div class="projects-track projects-strip-mode" id="projectsGrid">
+          <article class="project-card is-selected reveal" data-cat="analyst">
             <div class="project-thumb">
               <img loading="lazy" src="Projects/weather-pulse.svg" alt="WeatherPulse Dashboard" />
             </div>
             <div class="project-body">
               <div class="project-meta">
                 <span class="project-tag">Data Analyst</span>
-                <span class="project-tag project-tag-latest">Latest Work</span>
+                <span class="project-tag project-tag-latest">Latest</span>
               </div>
               <h3>WeatherPulse</h3>
-              <p>Real-time weather analytics and 5-day forecast intelligence dashboard built with Python, Pandas, Plotly, Streamlit, and the OpenWeather API.</p>
+              <p>Real-time weather analytics and 5-day forecast intelligence dashboard built with Python, Pandas, Plotly, Streamlit, and OpenWeather API.</p>
               <div class="project-stack" aria-label="Technologies used">
                 <span class="stack-chip">Python</span>
                 <span class="stack-chip">Pandas</span>
                 <span class="stack-chip">Plotly</span>
                 <span class="stack-chip">Streamlit</span>
-                <span class="stack-chip">REST API</span>
               </div>
               <div class="project-links">
-                <a href="https://github.com/gitboy321/WeatherPulse" class="text-action" target="_blank" rel="noreferrer">View Project</a>
+                <a href="https://github.com/gitboy321/WeatherPulse" class="text-action" target="_blank" rel="noreferrer">View Project &rarr;</a>
                 <a href="https://github.com/gitboy321/WeatherPulse" class="text-action text-action-muted" target="_blank" rel="noreferrer">GitHub</a>
               </div>
             </div>
           </article>
+
           <article class="project-card reveal" data-cat="developer">
             <div class="project-thumb">
               <img loading="lazy" src="Photos/Portfolio.png" alt="Portfolio Website" />
@@ -444,14 +551,14 @@
                 <span class="project-tag project-tag-latest">Latest</span>
               </div>
               <h3>Personal Portfolio Website</h3>
-              <p>Responsive portfolio engineered with semantic HTML, modern CSS, interactive command palette, dual Light/Dark themes, and automated deployment.</p>
+              <p>Responsive portfolio engineered with semantic HTML, modern CSS, interactive command palette, dual Light/Dark themes, and CI automation.</p>
               <div class="project-stack">
                 <span class="stack-chip">HTML5</span>
                 <span class="stack-chip">CSS3</span>
                 <span class="stack-chip">JavaScript</span>
               </div>
               <div class="project-links">
-                <a href="https://gitboy321.github.io/my-portfolio" class="text-action" target="_blank" rel="noreferrer">Live Demo</a>
+                <a href="https://gitboy321.github.io/my-portfolio" class="text-action" target="_blank" rel="noreferrer">Live Demo &rarr;</a>
                 <a href="https://github.com/gitboy321/my-portfolio" class="text-action text-action-muted" target="_blank" rel="noreferrer">GitHub</a>
               </div>
             </div>
@@ -466,13 +573,13 @@
                 <span class="project-tag">Graphic Design</span>
               </div>
               <h3>Social Media Creatives</h3>
-              <p>Pizza ads, sports posters, perfume campaigns and photo manipulations — designed for real brand vibes using Photoshop &amp; Illustrator.</p>
+              <p>Commercial creatives, sports posters, perfume campaigns, and photo manipulations designed in Photoshop &amp; Illustrator.</p>
               <div class="project-stack">
                 <span class="stack-chip">Photoshop</span>
                 <span class="stack-chip">Illustrator</span>
               </div>
               <div class="project-links">
-                <button type="button" class="text-action project-showcase-trigger">View Project</button>
+                <button type="button" class="text-action project-showcase-trigger">View Project &rarr;</button>
               </div>
             </div>
           </article>
@@ -486,19 +593,19 @@
                 <span class="project-tag">Graphic Design</span>
               </div>
               <h3>Logo &amp; Brand Identity</h3>
-              <p>7+ logo designs including BK, Binpin Jewelry, Betadur Constructions, Nexora Fashion and Veloura Fashion — built from scratch.</p>
+              <p>7+ original brand identities including BK, Binpin Jewelry, Betadur Constructions, Nexora Fashion, and Veloura Fashion.</p>
               <div class="project-stack">
                 <span class="stack-chip">Figma</span>
                 <span class="stack-chip">Illustrator</span>
                 <span class="stack-chip">Branding</span>
               </div>
               <div class="project-links">
-                <button type="button" class="text-action project-showcase-trigger">View Project</button>
+                <button type="button" class="text-action project-showcase-trigger">View Project &rarr;</button>
               </div>
             </div>
           </article>
 
-          <article class="project-card reveal" data-cat="analyst">
+          <article class="project-card is-selected reveal" data-cat="analyst">
             <div class="project-thumb">
               <img loading="lazy" src="Projects/Sales Dashboard.png" alt="Sales Dashboard" />
             </div>
@@ -507,20 +614,20 @@
                 <span class="project-tag">Data Analyst</span>
               </div>
               <h3>Sales Dashboard</h3>
-              <p>Interactive Power BI dashboard tracking ₹46.69M sales, 10K orders across regions with monthly trends and category breakdowns.</p>
+              <p>Interactive Power BI dashboard tracking &#8377;46.69M sales and 10K+ orders across regions with monthly trends and category splits.</p>
               <div class="project-stack">
                 <span class="stack-chip">Power BI</span>
                 <span class="stack-chip">DAX</span>
                 <span class="stack-chip">Excel</span>
               </div>
               <div class="project-links">
-                <a href="https://github.com/gitboy321/Sales-Performance-EDA-Project" class="text-action" target="_blank" rel="noreferrer">View Project</a>
+                <a href="https://github.com/gitboy321/Sales-Performance-EDA-Project" class="text-action" target="_blank" rel="noreferrer">View Project &rarr;</a>
                 <a href="https://github.com/gitboy321/Sales-Performance-EDA-Project" class="text-action text-action-muted" target="_blank" rel="noreferrer">GitHub</a>
               </div>
             </div>
           </article>
 
-          <article class="project-card reveal" data-cat="analyst">
+          <article class="project-card is-selected reveal" data-cat="analyst">
             <div class="project-thumb">
               <img loading="lazy" src="Photos/ecommerce.png" alt="Sales Insights" />
             </div>
@@ -529,15 +636,20 @@
                 <span class="project-tag">Data Analyst</span>
               </div>
               <h3>E-Commerce Sales &amp; Customer Insights</h3>
-              <p>End-to-end sales and customer insights dashboard analyzing revenue trends, customer behavior and business KPIs using Python.</p>
+              <p>End-to-end sales and customer insights dashboard analyzing revenue velocity, cohort behavior, and business KPIs using Python.</p>
+              <div class="project-stack">
+                <span class="stack-chip">Python</span>
+                <span class="stack-chip">Pandas</span>
+                <span class="stack-chip">Cohort EDA</span>
+              </div>
               <div class="project-links">
-                <a href="https://github.com/gitboy321/E-Commerce-Sales-and-Customer-Insights-Dashboard" class="text-action" target="_blank" rel="noreferrer">View Project</a>
+                <a href="https://github.com/gitboy321/E-Commerce-Sales-and-Customer-Insights-Dashboard" class="text-action" target="_blank" rel="noreferrer">View Project &rarr;</a>
                 <a href="https://github.com/gitboy321/E-Commerce-Sales-and-Customer-Insights-Dashboard" class="text-action text-action-muted" target="_blank" rel="noreferrer">GitHub</a>
               </div>
             </div>
           </article>
 
-          <article class="project-card reveal" data-cat="analyst">
+          <article class="project-card is-selected reveal" data-cat="analyst">
             <div class="project-thumb">
               <img loading="lazy" src="Projects/Tele.png" alt="Telecom Analytics" />
             </div>
@@ -546,15 +658,20 @@
                 <span class="project-tag">Data Analyst</span>
               </div>
               <h3>Telecom Network Customer Experience</h3>
-              <p>Analytics project examining telecom customer experience metrics, network performance and churn patterns using Python &amp; EDA.</p>
+              <p>Analytics case study examining telecom service metrics, network performance, and churn drivers with Python &amp; EDA.</p>
+              <div class="project-stack">
+                <span class="stack-chip">Python</span>
+                <span class="stack-chip">EDA</span>
+                <span class="stack-chip">Telecom KPIs</span>
+              </div>
               <div class="project-links">
-                <a href="https://github.com/gitboy321/Telecom-Network-Customer-Experience-Analytics" class="text-action" target="_blank" rel="noreferrer">View Project</a>
+                <a href="https://github.com/gitboy321/Telecom-Network-Customer-Experience-Analytics" class="text-action" target="_blank" rel="noreferrer">View Project &rarr;</a>
                 <a href="https://github.com/gitboy321/Telecom-Network-Customer-Experience-Analytics" class="text-action text-action-muted" target="_blank" rel="noreferrer">GitHub</a>
               </div>
             </div>
           </article>
 
-          <article class="project-card reveal" data-cat="analyst">
+          <article class="project-card is-selected reveal" data-cat="analyst">
             <div class="project-thumb">
               <img loading="lazy" src="Projects/customer_rev.png" alt="Customer Retention" />
             </div>
@@ -563,15 +680,20 @@
                 <span class="project-tag">Data Analyst</span>
               </div>
               <h3>Customer Revenue Risk &amp; Retention</h3>
-              <p>Comprehensive analytics on customer revenue risk, retention strategies and churn prediction using Python and data visualization.</p>
+              <p>Comprehensive analysis of customer revenue risk tiers, retention levers, and churn risk modeling with Python.</p>
+              <div class="project-stack">
+                <span class="stack-chip">Python</span>
+                <span class="stack-chip">Risk Tiers</span>
+                <span class="stack-chip">Retention</span>
+              </div>
               <div class="project-links">
-                <a href="https://github.com/gitboy321/Customer-Revenue-Risk-Retention-Analytics-Project" class="text-action" target="_blank" rel="noreferrer">View Project</a>
+                <a href="https://github.com/gitboy321/Customer-Revenue-Risk-Retention-Analytics-Project" class="text-action" target="_blank" rel="noreferrer">View Project &rarr;</a>
                 <a href="https://github.com/gitboy321/Customer-Revenue-Risk-Retention-Analytics-Project" class="text-action text-action-muted" target="_blank" rel="noreferrer">GitHub</a>
               </div>
             </div>
           </article>
 
-          <article class="project-card reveal" data-cat="analyst">
+          <article class="project-card is-selected reveal" data-cat="analyst">
             <div class="project-thumb">
               <img loading="lazy" src="Photos/hospital.png" alt="Hospital Dashboard" />
             </div>
@@ -580,15 +702,20 @@
                 <span class="project-tag">Data Analyst</span>
               </div>
               <h3>Hospital Care Dashboard</h3>
-              <p>Healthcare analytics dashboard showing 352K revenue, department-wise billing, patient payment status and disease cost analysis.</p>
+              <p>Healthcare analytics dashboard tracking 352K revenue, department billing, patient payment status, and cost splits.</p>
+              <div class="project-stack">
+                <span class="stack-chip">Power BI</span>
+                <span class="stack-chip">Healthcare BI</span>
+                <span class="stack-chip">SQL</span>
+              </div>
               <div class="project-links">
-                <a href="https://github.com/gitboy321/Health_care-Project-" class="text-action" target="_blank" rel="noreferrer">View Project</a>
+                <a href="https://github.com/gitboy321/Health_care-Project-" class="text-action" target="_blank" rel="noreferrer">View Project &rarr;</a>
                 <a href="https://github.com/gitboy321/Health_care-Project-" class="text-action text-action-muted" target="_blank" rel="noreferrer">GitHub</a>
               </div>
             </div>
           </article>
 
-          <article class="project-card reveal" data-cat="analyst">
+          <article class="project-card is-selected reveal" data-cat="analyst">
             <div class="project-thumb">
               <img loading="lazy" src="Projects/car-predictor.png" alt="Car Price Predictor" />
             </div>
@@ -597,15 +724,20 @@
                 <span class="project-tag">Data Science</span>
               </div>
               <h3>Used Car Price Predictor</h3>
-              <p>ML-powered web app predicting used car prices based on brand, age, km driven, fuel type and transmission using Python &amp; scikit-learn.</p>
+              <p>Machine learning web app estimating resale car valuation from brand, age, mileage, fuel type, and transmission.</p>
+              <div class="project-stack">
+                <span class="stack-chip">Python</span>
+                <span class="stack-chip">Scikit-Learn</span>
+                <span class="stack-chip">ML App</span>
+              </div>
               <div class="project-links">
-                <a href="https://github.com/gitboy321/Used-Car-Price-Predictor" class="text-action" target="_blank" rel="noreferrer">View Project</a>
+                <a href="https://github.com/gitboy321/Used-Car-Price-Predictor" class="text-action" target="_blank" rel="noreferrer">View Project &rarr;</a>
                 <a href="https://github.com/gitboy321/Used-Car-Price-Predictor" class="text-action text-action-muted" target="_blank" rel="noreferrer">GitHub</a>
               </div>
             </div>
           </article>
 
-          <article class="project-card reveal" data-cat="analyst">
+          <article class="project-card is-selected reveal" data-cat="analyst">
             <div class="project-thumb">
               <img loading="lazy" src="Projects/airbnb.png" alt="London Airbnb" />
             </div>
@@ -614,15 +746,20 @@
                 <span class="project-tag">Data Analyst</span>
               </div>
               <h3>London Airbnb Analysis</h3>
-              <p>Exploratory Data Analysis on London Airbnb listings using Pandas, Matplotlib &amp; Seaborn — uncovering pricing patterns and demand.</p>
+              <p>Exploratory data analysis across London Airbnb listings with Pandas, Matplotlib &amp; Seaborn uncovering pricing trends.</p>
+              <div class="project-stack">
+                <span class="stack-chip">Pandas</span>
+                <span class="stack-chip">Matplotlib</span>
+                <span class="stack-chip">Seaborn</span>
+              </div>
               <div class="project-links">
-                <a href="https://github.com/gitboy321/London_Airbnb" class="text-action" target="_blank" rel="noreferrer">View Project</a>
+                <a href="https://github.com/gitboy321/London_Airbnb" class="text-action" target="_blank" rel="noreferrer">View Project &rarr;</a>
                 <a href="https://github.com/gitboy321/London_Airbnb" class="text-action text-action-muted" target="_blank" rel="noreferrer">GitHub</a>
               </div>
             </div>
           </article>
 
-          <article class="project-card reveal" data-cat="analyst">
+          <article class="project-card is-selected reveal" data-cat="analyst">
             <div class="project-thumb">
               <img loading="lazy" src="Projects/bank-churn.png" alt="Bank Churn" />
             </div>
@@ -631,9 +768,14 @@
                 <span class="project-tag">Data Analyst</span>
               </div>
               <h3>Bank Customer Churn</h3>
-              <p>Binary classification EDA to identify churning bank customers using demographic, financial and activity data with Python &amp; Seaborn.</p>
+              <p>Binary classification EDA pinpointing churn predictors across customer demographics and banking activity.</p>
+              <div class="project-stack">
+                <span class="stack-chip">Python</span>
+                <span class="stack-chip">Classification</span>
+                <span class="stack-chip">Seaborn</span>
+              </div>
               <div class="project-links">
-                <a href="https://github.com/gitboy321/BankCustomerChurn" class="text-action" target="_blank" rel="noreferrer">View Project</a>
+                <a href="https://github.com/gitboy321/BankCustomerChurn" class="text-action" target="_blank" rel="noreferrer">View Project &rarr;</a>
                 <a href="https://github.com/gitboy321/BankCustomerChurn" class="text-action text-action-muted" target="_blank" rel="noreferrer">GitHub</a>
               </div>
             </div>
@@ -642,8 +784,8 @@
       </div>
     </section>
 
-    <!-- CERTIFICATIONS -->
-    <section id="additional" class="editorial-section hairline-top">
+    <!-- SECTION 6: CERTIFICATIONS & CREDENTIALS -->
+    <section id="additional" class="ag-section ag-section-bordered ag-page">
       <div class="page-container">
         <div class="section-split-header reveal">
           <div>
@@ -651,7 +793,7 @@
             <h2 class="section-heading">My certifications</h2>
           </div>
           <p class="section-header-aside">
-            Courses and certifications I've completed to sharpen my skills.
+            Industry credentials across IBM Data Analytics, AI DevOps automation, and creative tools.
           </p>
         </div>
 
@@ -665,7 +807,7 @@
               <div class="slide"><img src="certificate/cert6.png" alt="Gen AI Data Analytics Certificate" /><div class="slide-caption">Gen AI Data Analytics Certificate</div></div>
               <div class="slide"><img src="certificate/cert7.png" alt="Wadhwani Certificate" /><div class="slide-caption">Wadhwani Certificate</div></div>
               <div class="slide"><img src="certificate/cert5.png" alt="Data Analyst Internship Certificate" /><div class="slide-caption">Data Analyst Internship Certificate</div></div>
-              <div class="slide"><img src="certificate/cert9.png" alt="Summercamp indiahikes certificate" /><div class="slide-caption">Summercamp indiahikes certificate</div></div>
+              <div class="slide"><img src="certificate/cert9.png" alt="Summercamp indiahikes certificate" /><div class="slide-caption">Summercamp Indiahikes Certificate</div></div>
             </div>
             <button class="carousel-expand" id="certExpandBtn" type="button">Expand</button>
           </div>
@@ -682,8 +824,8 @@
       </div>
     </section>
 
-    <!-- GALLERY: LIFE MOMENTS (CLEAN CONTAIN FRAMING) -->
-    <section id="gallery" class="editorial-section hairline-top">
+    <!-- SECTION 7: LIFE MOMENTS GALLERY -->
+    <section id="gallery" class="ag-section ag-section-bordered ag-page ag-page-tinted">
       <div class="page-container">
         <div class="section-split-header reveal">
           <div>
@@ -691,7 +833,7 @@
             <h2 class="section-heading">Life Moments</h2>
           </div>
           <p class="section-header-aside">
-            Milestones from engineering graduation and Himalayan expeditions.
+            Milestones from computer science graduation and high-altitude Himalayan treks.
           </p>
         </div>
 
@@ -708,7 +850,7 @@
               </div>
               <div class="slide gallery-slide">
                 <img src="Gallery/gallery3.jpg" alt="Kuari pass trek summit" />
-                <div class="slide-caption">Kuari pass trek summit</div>
+                <div class="slide-caption">Kuari Pass Trek Summit</div>
               </div>
               <div class="slide gallery-slide">
                 <img src="Gallery/gallery4.jpg" alt="Life Moments" />
@@ -730,14 +872,14 @@
       </div>
     </section>
 
-    <!-- CONTACT (CLEAN PROFESSIONAL TYPOGRAPHY) -->
-    <section id="contact" class="editorial-section hairline-top">
+    <!-- SECTION 8: CONTACT -->
+    <section id="contact" class="ag-section ag-section-bordered ag-page">
       <div class="page-container">
         <div class="contact-card-xl reveal">
           <div class="contact-card-head">
             <span class="micro-tag">Contact</span>
             <h2 class="section-heading">Let's build something together</h2>
-            <p class="contact-sub">Whether you have a project in mind or just want to connect — my inbox is always open.</p>
+            <p class="contact-sub">Whether you have a project, analytics challenge, or full-time role in mind — my inbox is always open.</p>
           </div>
 
           <div class="contact-layout">
@@ -793,7 +935,7 @@
                 <label for="contactMessage">Message</label>
                 <textarea id="contactMessage" rows="4" placeholder="Tell me about your project..." required name="message"></textarea>
               </div>
-              <button type="submit" class="btn-primary-pill form-submit-btn">Send message</button>
+              <button type="submit" class="btn-primary-pill form-submit-btn">Send message &rarr;</button>
               <div class="form-success" id="formSuccess" role="status">Message sent! I'll get back to you soon.</div>
               <div class="form-error" id="formError" role="alert">Something went wrong. Please email me directly or try again.</div>
             </form>
@@ -802,17 +944,20 @@
       </div>
     </section>
 
-    <!-- PRE-FOOTER DARK VORTEX CTA BLOCK -->
-    <section class="prefooter-section">
+    <!-- SECTION 9: ANTIGRAVITY DARK ROUNDED COLLABORATION CTA BLOCK (EXACT DOWNLOAD CTA STYLE) -->
+    <section id="collaborate" class="prefooter-section ag-page ag-page-tinted">
       <div class="page-container">
-        <div class="prefooter-dark-card reveal">
+        <div class="prefooter-dark-card reveal" id="collabCard">
+          <canvas id="collabParticlesCanvas" class="collab-particles-canvas" aria-hidden="true"></canvas>
           <div class="prefooter-content">
-            <h2 class="prefooter-heading">Ready to collaborate</h2>
-            <p>Download my role-specific resume or start a conversation directly.</p>
+            <h2 class="prefooter-typing-heading" id="collabTyping" data-full-text="Ready to collaborate">
+              <span class="collab-typing-text"></span><span class="prism-caret" aria-hidden="true"></span>
+            </h2>
+            <p>Download my role-specific CV or start a conversation right away.</p>
             <div class="prefooter-actions">
-              <a href="resumes/S_Bharath_Kumar_Data_Analyst.pdf" class="btn-inverse-pill" download>Data Analyst CV</a>
-              <a href="resumes/S.BharathKumar_Developer.pdf" class="btn-inverse-glass" download>Developer CV</a>
-              <a href="resumes/Bharath_Designs_.pdf" class="btn-inverse-glass" download>Designer CV</a>
+              <a href="resumes/S_Bharath_Kumar_Data_Analyst.pdf" class="btn-inverse-pill" download>Data Analyst CV &darr;</a>
+              <a href="resumes/S.BharathKumar_Developer.pdf" class="btn-inverse-glass" download>Developer CV &darr;</a>
+              <a href="resumes/Bharath_Designs_.pdf" class="btn-inverse-glass" download>Designer CV &darr;</a>
             </div>
           </div>
         </div>
@@ -820,12 +965,12 @@
     </section>
   </main>
 
-  <!-- EDITORIAL FOOTER WITH B & K GRAVITY WORDMARK -->
+  <!-- EDITORIAL FOOTER WITH GIANT B & K GRAVITY WORDMARK -->
   <footer class="footer">
     <div class="page-container">
       <div class="footer-top-grid">
         <div class="footer-tagline">
-          <p>Data · Design · Software</p>
+          <p>Data &middot; Design &middot; Software</p>
           <span>Bengaluru, India</span>
         </div>
 
@@ -834,8 +979,8 @@
           <ul>
             <li><a href="#home">Home</a></li>
             <li><a href="#about">About</a></li>
-            <li><a href="#experience">Experience</a></li>
             <li><a href="#skills">Skills</a></li>
+            <li><a href="#experience">Experience</a></li>
             <li><a href="#projects">Featured projects</a></li>
             <li><a href="#additional">Certifications</a></li>
             <li><a href="#gallery">Life Moments</a></li>
@@ -855,15 +1000,14 @@
         </div>
       </div>
 
-      <!-- Interactive Gravity Stage for "Bharath Kumar" (B & K with real gravity bounce/drag/hover) -->
       <div class="gravity-wordmark-wrap" id="gravityWordmarkWrap">
         <div class="gravity-wordmark" id="gravityWordmark" aria-label="Bharath Kumar">
           <span class="gw-word">
-            <span class="gw-char gw-gravity-key" data-gravity="B" tabindex="0" role="button" aria-label="Letter B with gravity physics">B</span><span class="gw-char">h</span><span class="gw-char">a</span><span class="gw-char">r</span><span class="gw-char">a</span><span class="gw-char">t</span><span class="gw-char">h</span>
+            <span class="gw-char gw-gravity-key" data-gravity="B" tabindex="0" role="button" aria-label="Letter B with gravity physics">B</span><span class="gw-char gw-gravity-key" data-gravity="h" tabindex="0" role="button" aria-label="Letter h with gravity physics">h</span><span class="gw-char">a</span><span class="gw-char">r</span><span class="gw-char">a</span><span class="gw-char">t</span><span class="gw-char">h</span>
           </span>
           <span class="gw-space">&nbsp;</span>
           <span class="gw-word">
-            <span class="gw-char gw-gravity-key" data-gravity="K" tabindex="0" role="button" aria-label="Letter K with gravity physics">K</span><span class="gw-char">u</span><span class="gw-char">m</span><span class="gw-char">a</span><span class="gw-char">r</span>
+            <span class="gw-char">K</span><span class="gw-char">u</span><span class="gw-char">m</span><span class="gw-char">a</span><span class="gw-char">r</span>
           </span>
         </div>
       </div>
@@ -883,17 +1027,17 @@
   <!-- LIGHTBOX MODAL -->
   <div id="lightboxModal" class="lightbox-backdrop" hidden aria-hidden="true">
     <div class="lightbox-panel" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
-        <div class="lightbox-header">
-          <div>
-            <span id="lightboxTag" class="micro-tag">Preview</span>
-            <h3 id="lightboxTitle">Preview</h3>
-          </div>
-          <div class="lightbox-header-actions">
-            <button id="lightboxPrev" class="circle-nav-btn" type="button" aria-label="Previous item">&lsaquo;</button>
-            <button id="lightboxNext" class="circle-nav-btn" type="button" aria-label="Next item">&rsaquo;</button>
-            <button id="lightboxClose" class="circle-nav-btn" type="button" aria-label="Close preview">&times;</button>
-          </div>
+      <div class="lightbox-header">
+        <div>
+          <span id="lightboxTag" class="micro-tag">Preview</span>
+          <h3 id="lightboxTitle">Preview</h3>
         </div>
+        <div class="lightbox-header-actions">
+          <button id="lightboxPrev" class="circle-nav-btn" type="button" aria-label="Previous item">&lsaquo;</button>
+          <button id="lightboxNext" class="circle-nav-btn" type="button" aria-label="Next item">&rsaquo;</button>
+          <button id="lightboxClose" class="circle-nav-btn" type="button" aria-label="Close preview">&times;</button>
+        </div>
+      </div>
       <div class="lightbox-media">
         <img id="lightboxImg" src="" alt="" />
       </div>
